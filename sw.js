@@ -1,7 +1,7 @@
 /* „Was isst die Welt?“ – Offline-Speicher: einmal geöffnete Seiten und Küchen funktionieren auch ohne Netz */
-const STAND = 'weltkochbuch-20261221-2000';
-const KERN = ['./', 'index.html', 'frei-config.js?v=20261221-2000', 'css/app.css?v=20261221-2000', 'js/kuechen.js?v=20261221-2000', 'js/muster.js?v=20261221-2000',
-  'js/bilder.js?v=20261221-2000', 'js/ki.js?v=20261221-2000', 'js/einkauf-app.js?v=20261221-2000', 'js/sprache.js?v=20261221-2000', 'js/app.js?v=20261221-2000', 'daten/index.js?v=20261221-2000', 'lib/tw-version.js?v=20261221-2000', 'manifest.json', 'icon-192.png', 'bilder/loeffel.svg'];
+const STAND = 'weltkochbuch-20261221-2130';
+const KERN = ['./', 'index.html', 'frei-config.js?v=20261221-2130', 'css/app.css?v=20261221-2130', 'js/kuechen.js?v=20261221-2130', 'js/muster.js?v=20261221-2130',
+  'js/bilder.js?v=20261221-2130', 'js/ki.js?v=20261221-2130', 'js/einkauf-app.js?v=20261221-2130', 'js/sprache.js?v=20261221-2130', 'js/alkoholfrei.js?v=20261221-2130', 'js/app.js?v=20261221-2130', 'daten/index.js?v=20261221-2130', 'lib/tw-version.js?v=20261221-2130', 'manifest.json', 'icon-192.png', 'bilder/loeffel.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(STAND).then(c => c.addAll(KERN.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('weltkochbuch-') && k !== STAND).map(k => caches.delete(k)))).then(() => self.clients.claim()));

@@ -954,3 +954,29 @@ main .kb-version-start { position: absolute; top: 10px; right: 16px; z-index: 3;
   html:not(.oeffentlich) .nav .txt { display: none; }
   html:not(.oeffentlich) .nav a.aktiv .txt { display: inline; }
 }
+
+/* Kochen ohne Alkohol (1.5.0) */
+.oa-wahl { margin: 6px 0 4px; }
+.oa-info { margin: 0; font-size: 14.5px; color: var(--tinte-2); }
+.zut.oa { border-left: 3px solid var(--gruen); padding-left: 8px; }
+.zut.oa .menge, .zut.oa .hinweis { color: var(--gruen); }
+.zut.oa.erledigt .menge { color: var(--tinte-3); }
+.tipp.oa-tipp { background: color-mix(in srgb, var(--gruen) 14%, var(--kachel)); border-left-color: var(--gruen); }
+.oa-auch { margin-top: 14px; font-size: 14.5px; color: var(--tinte-2); }
+.oa-auch h3 { font-size: 14px; color: var(--tinte-3); font-weight: 600; margin: 0 0 4px; }
+.oa-auch p { margin: 0 0 4px; }
+.oa-seite { display: grid; gap: 14px; }
+.oa-form { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 12px; margin-top: 14px; }
+.oa-form label { display: grid; gap: 4px; font-size: 14.5px; color: var(--tinte-2); min-width: 0; }
+.oa-form select, .oa-form input { width: 100%; min-height: 46px; padding: 8px 12px; border-radius: var(--r); border: 1px solid var(--linie); background: var(--kachel-2); color: var(--tinte); font-size: 16px; }
+.oa-ergebnis { margin-top: 14px; padding: 14px 18px; border-left: 4px solid var(--gruen); border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--gruen) 14%, var(--kachel)); }
+.oa-ergebnis ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 18px; }
+.oa-ergebnis li span { display: block; font-size: 14px; color: var(--tinte-2); }
+.abschnitt .oa-ergebnis p { font: 400 16px/1.5 var(--ui); }
+.abschnitt .oa-klein { font: 400 14px/1.4 var(--ui); color: var(--tinte-3); }
+.oa-tafel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 4px 28px; margin-top: 8px; }
+.oa-zeile { padding: 12px 0; border-top: 1px solid var(--linie); }
+.oa-zeile h3 { margin: 0; font-size: 17px; }
+.abschnitt .oa-zeile p { font: 400 15px/1.5 var(--ui); color: var(--tinte-2); margin: 4px 0 0; }
+.abschnitt .oa-zeile .oa-mix { color: var(--tinte); font-size: 16px; }
+@media (max-width: 640px) { .oa-form { grid-template-columns: 1fr; } }

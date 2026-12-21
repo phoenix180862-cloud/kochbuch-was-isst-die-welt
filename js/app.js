@@ -12,6 +12,10 @@
     setz(k, v) { try { localStorage.setItem('kb_' + k, JSON.stringify(v)); } catch (e) {} }
   };
   const VERSION = window.KB_VERSION || '1';
+  /* Kochen ohne Alkohol (1.5.0): ein Schalter für das ganze Buch, gerechnet wird in js/alkoholfrei.js */
+  const OA = KB.alkoholfrei;
+  const ohneAn = () => speicher.hol('ohneAlkohol', false) === true;
+  const sicht = (r, ohne) => r && ohne ? OA.umrechnen(r).r : r;
 
   /* ---------- Symbole ---------- */
   const I = {
@@ -39,6 +43,7 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
     wuerfel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>',
     haus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
+    glas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0ZM12 14v6M8 21h8"/><path d="M3 3l18 18"/></svg>',
     buch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5M8 7h7"/></svg>'
   };
 
@@ -105,12 +110,12 @@
   const einkauf = {
     alle() { return speicher.hol('einkauf', []); },
     setz(l) { speicher.setz('einkauf', l); kopfZahlen(); },
-    hinzu(r, portionen) {
+    hinzu(r, portionen, ohne) {
       const l = einkauf.alle().filter(e => e.id !== r.id);
       const f = portionen / r.portionen;
       const posten = [];
       r.zutaten.forEach(g => g.liste.forEach(z => posten.push({ t: [z.menge != null ? mengeText(z.menge * f, z.einheit) : '', z.name].filter(Boolean).join(' '), ok: false })));
-      l.unshift({ id: r.id, n: r.name, p: portionen, posten });
+      l.unshift({ id: r.id, n: r.name, p: portionen, posten, ...(ohne ? { oa: true } : {}) });
       einkauf.setz(l);
     }
   };
@@ -432,6 +437,7 @@ ${legendenHTML()}
           <button class="knopf-n" id="info-auf" type="button">${I.info}Über das Buch</button>
           <a class="knopf-n nur-privat" href="#/koeche">${I.koch}Köche</a>
           <a class="knopf-n" href="#/favoriten">${I.herz}Favoriten<span class="zahl" id="zahl-fav2" hidden></span></a>
+          <a class="knopf-n" href="#/ohne-alkohol">${I.glas}Ohne Alkohol</a>
           <a class="knopf-n" href="#/einkauf">${I.korb}Einkaufsliste<span class="zahl" id="zahl-einkauf2" hidden></span></a>
         </nav>
       </header>
@@ -559,6 +565,9 @@ ${legendenHTML()}
 
   /* ---------- Menü: gemeinsame Bausteine für Menü-Baukasten und KI ---------- */
   const ABTEILUNG = [
+    ['Säfte & Getränke', /traubensaft|apfelsaft|sauerkirschsaft|himbeersaft|mineralwasser|limonade|schorle/],
+    ['Trockenwaren & Backzutaten', /-aroma|vanilleschote|zuckerrübensirup|mandelsirup|orangen-sirup/],
+    ['Gewürze, Öle & Saucen', /^(?:rinder|geflügel|fisch|kalbs|gemüse)fond|^(?:geflügel|fleisch|gemüse)brühe|reisessig|fenchelsamen/],
     ['Fisch & Meeresfrüchte', /fisch|lachs|thunfisch|kabeljau|dorsch|forelle|zander|karpfen|hering|matjes|sardine|sardelle|anchovi|garnele|shrimp|gambas|scampi|muschel|tintenfisch|kalmar|calamar|oktopus|krake|krabbe|hummer|languste|makrele|scholle|dorade|wolfsbarsch|seelachs|heilbutt|tilapia|barramundi|snapper|stockfisch|bacalhau|baccal|aal/],
     ['Asia- & Spezialladen', /miso|gochujang|gochugaru|nori|dashi|mirin|sake|tamarind|galgant|zitronengras|kaffir|harissa|berbere|teff|maniok|yuca|kochbanane|plantain|ají|aji amarillo|palmöl|egusi|sumach|za'atar|zatar|fischsauce|austernsauce|hoisin|sambal|kecap|pandan|kokosmilch|reispapier|reisnudel|glasnudel|tofu|kimchi|wasabi|panko|shaoxing|sichuan|garam masala|asafoetida|bockshorn|ghee|paneer|curryblätter/],
     ['Fleisch & Wurst', /fleisch|rind|schwein|kalb|lamm|hammel|ziege|hähnchen|hühnchen|huhn|hühner|pute|truthahn|ente|gans|speck|schinken|pancetta|guanciale|chorizo|salami|wurst|würst|hack|kotelett|schnitzel|bauch|keule|haxe|leber|niere|knochen|ochsenschwanz|wild|reh|hirsch|kaninchen|bacon|spam/],
@@ -571,7 +580,7 @@ ${legendenHTML()}
     ['Wein, Bier & Spirituosen', /wein|bier|rum|brandy|cognac|weinbrand|likör|sherry|portwein|madeira|marsala|wodka|gin|whisky|calvados|kirschwasser|grappa|amaretto|cidre/]
   ];
   const abteilungVon = name => { const n = name.toLowerCase(); const t = ABTEILUNG.find(([, re]) => re.test(n)); return t ? t[0] : 'Sonstiges'; };
-  const ABT_REIHE = ['Obst & Gemüse', 'Fleisch & Wurst', 'Fisch & Meeresfrüchte', 'Milch, Käse & Eier', 'Brot & Backwaren', 'Trockenwaren & Backzutaten', 'Gewürze, Öle & Saucen', 'Konserven & Feinkost', 'Asia- & Spezialladen', 'Wein, Bier & Spirituosen', 'Sonstiges'];
+  const ABT_REIHE = ['Obst & Gemüse', 'Fleisch & Wurst', 'Fisch & Meeresfrüchte', 'Milch, Käse & Eier', 'Brot & Backwaren', 'Trockenwaren & Backzutaten', 'Gewürze, Öle & Saucen', 'Konserven & Feinkost', 'Asia- & Spezialladen', 'Säfte & Getränke', 'Wein, Bier & Spirituosen', 'Sonstiges'];
 
   async function ladeRezepte(ids) {
     await Promise.all([...new Set(ids.map(id => IDX[id] && IDX[id].k).filter(Boolean))].map(ladeKueche));
@@ -655,7 +664,7 @@ ${legendenHTML()}
     await ladeRezepte(liste.flatMap(idsVon));
     const paare = [], lose = [], gerichte = [];
     liste.forEach(e => {
-      const rez = idsVon(e).map(id => KB.REZ[id]);
+      const rez = idsVon(e).map(id => sicht(KB.REZ[id], e.oa));
       if (!rez.length || rez.some(r => !r)) {   /* Rezept nicht mehr im Buch: seine Posten unverändert übernehmen */
         gerichte.push(e.n);
         (e.posten || []).forEach(p => lose.push({ k: 'x|' + norm(p.t), abt: p.abt || 'Sonstiges', fuer: e.n, t: p.t, app: p.t }));
@@ -668,12 +677,13 @@ ${legendenHTML()}
     return { posten, gerichte };
   }
   async function menueAufEinkaufsliste(titel, ids, personen) {
-    const rezepte = await ladeRezepte(ids);
+    const ohne = ohneAn();
+    const rezepte = (await ladeRezepte(ids)).map(r => sicht(r, ohne));
     const posten = sammelZutaten(rezepte, personen);
     const l = einkauf.alle();
-    l.unshift({ id: 'menue-' + Date.now(), n: titel, p: personen, menue: true, rezepte: rezepte.map(r => ({ id: r.id, n: r.name })), posten });
+    l.unshift({ id: 'menue-' + Date.now(), n: titel, p: personen, menue: true, rezepte: rezepte.map(r => ({ id: r.id, n: r.name })), posten, ...(ohne ? { oa: true } : {}) });
     einkauf.setz(l);
-    meldung(posten.length + ' Posten für ' + personen + ' Personen auf der Einkaufsliste');
+    meldung(posten.length + ' Posten für ' + personen + ' Personen auf der Einkaufsliste' + (ohne ? ' – ohne Alkohol' : ''));
   }
   /* Ablaufplan aus den Zeiten der Rezepte: was am Vortag, was wann vor dem Essen */
   const GANG_VERSATZ = { vorspeise: 0, suppe: 20, salat: 10, zwischengang: 20, hauptgang: 45, beilage: 45, dessert: 90 };
@@ -895,6 +905,7 @@ ${legendenHTML()}
     else if (ziel === 'koch') p = seiteKoch(main, teile[1]);
     else if (ziel === 'favoriten') p = seiteListe(main, { art: 'favoriten' }, q);
     else if (ziel === 'einkauf') p = seiteEinkauf(main);
+    else if (ziel === 'ohne-alkohol') p = seiteOhneAlkohol(main);
     else if (ziel === 'ki') p = PRIVAT ? seiteKI(main) : seiteBaukasten(main);
     else if (ziel === 'ansicht') { try { if (teile[1] === 'oeffentlich') localStorage.setItem('ansicht', 'oeffentlich'); else localStorage.removeItem('ansicht'); } catch (e) {} location.replace(location.pathname + '#/'); location.reload(); return; }
     else if (ziel === 'rundgang') { p = seiteStart(main); setTimeout(() => rundgang(0), 700); }
@@ -1079,7 +1090,9 @@ ${legendenHTML()}
     if (!ix) { main.innerHTML = `<div class="leer-hinweis">Dieses Rezept gibt es nicht (mehr). <a href="#/">Zur Startseite</a></div>`; return; }
     main.innerHTML = `<div class="leer-hinweis">Rezept wird geladen …</div>`;
     try { await ladeKueche(ix.k); } catch (e) { main.innerHTML = `<div class="leer-hinweis">${esc(e.message)}</div>`; return; }
-    const r = KB.REZ[id];
+    const original = KB.REZ[id];
+    const hatAlk = !!original && OA.hatAlkohol(original), ohne = ohneAn();
+    const r = sicht(original, ohne);
     if (!r) { main.innerHTML = `<div class="leer-hinweis">Rezeptdaten fehlen.</div>`; return; }
     main.dataset.titel = r.name;
     const k = kuecheVon(r.kueche);
@@ -1115,7 +1128,12 @@ ${legendenHTML()}
             <div class="zutaten-kopf"><h2 id="h-zut">Zutaten</h2>
               <div class="portionen" aria-label="Portionen"><button id="p-minus" aria-label="Eine Portion weniger">−</button><span id="p-zahl" aria-live="polite"></span><button id="p-plus" aria-label="Eine Portion mehr">+</button></div>
             </div>
+            ${hatAlk ? `<div class="ek-sicht oa-wahl no-print" role="group" aria-label="Mit oder ohne Alkohol kochen">
+              <button class="ek-wahl${ohne ? '' : ' an'}" data-oa="0" aria-pressed="${!ohne}">Original</button>
+              <button class="ek-wahl${ohne ? ' an' : ''}" data-oa="1" aria-pressed="${ohne}">Ohne Alkohol</button></div>
+            <p class="oa-info">${ohne ? 'Grün markiert ist der Ersatz.' : 'In diesem Rezept steckt Alkohol.'} <a class="no-print" href="#/ohne-alkohol">Alle Ersatzmittel</a></p>` : ''}
             <div id="zutatenliste"></div>
+            ${ohne && hatAlk ? (() => { const a = OA.umrechnen(original).funde.filter(f => f.auch); const da = new Set(); const l = a.filter(f => !da.has(f.label + f.auch) && da.add(f.label + f.auch)); return l.length ? `<div class="oa-auch"><h3>Geht auch</h3>${l.map(f => `<p><b>${esc(OA.kurz(f.label))}:</b> ${esc(f.auch)}</p>`).join('')}</div>` : ''; })() : ''}
           </section>
           <button class="knopf no-print" id="drucken">${I.druck} Rezept drucken</button>
         </aside>
@@ -1137,6 +1155,7 @@ ${legendenHTML()}
                 <div class="schritt-bild">${KB.schrittbild(s.aktion, r.farben, r.id + i)}</div>
                 <div><div class="schritt-kopf"><span class="schritt-nr">${i + 1}</span><h3>${esc(s.titel)}</h3></div>
                   <p class="lesetext">${esc(s.text)}</p>
+                  ${s.ohne ? `<div class="tipp oa-tipp"><b>Ohne Alkohol:</b> ${esc(s.ohne)}</div>` : ''}
                   ${s.tipp ? `<div class="tipp"><b>Kniff:</b> ${esc(s.tipp)}</div>` : ''}
                   ${s.dauer ? `<button class="timer-knopf" data-dauer="${s.dauer}" data-was="${esc(s.titel)}">${I.uhr} Timer ${zeitText(s.dauer)}</button>` : ''}
                 </div></li>`).join('')}</ol>
@@ -1146,7 +1165,7 @@ ${legendenHTML()}
             ${(r.varianten || []).length ? `<section class="kachel abschnitt"><h2>Varianten</h2><ul class="aufzaehlung">${r.varianten.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
             ${((r.beilagen || []).length || r.getraenk) ? `<section class="kachel abschnitt"><h2>Dazu passt</h2>
               ${(r.beilagen || []).length ? `<ul class="aufzaehlung">${r.beilagen.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-              ${r.getraenk ? `<p><b>Im Glas:</b> ${esc(r.getraenk)}</p>` : ''}</section>` : ''}
+              ${r.getraenk ? `<p><b>Im Glas:</b> ${esc((ohne && OA.glas(r)) || r.getraenk)}</p>` : ''}</section>` : ''}
           </div>
           ${(r.quellen || []).length ? `<section class="kachel abschnitt quellen"><h2 style="font-size:18px">Recherche-Quellen</h2>
             <ul class="aufzaehlung" style="font-family:var(--ui);font-size:14.5px">${r.quellen.map(q => `<li><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.titel || q.url)}</a></li>`).join('')}</ul>
@@ -1154,25 +1173,33 @@ ${legendenHTML()}
         </div>
       </article>`;
 
+    const hakenK = 'haken_' + (ohne && hatAlk ? 'oa_' : '') + id;
+    $$('[data-oa]', main).forEach(b => b.onclick = async () => {
+      const an = b.dataset.oa === '1'; if (an === ohne) return;
+      speicher.setz('ohneAlkohol', an);
+      const y = b.getBoundingClientRect().top; await seiteRezept(main, id);
+      const neu = $(`[data-oa="${b.dataset.oa}"]`, main); if (neu) { window.scrollBy(0, neu.getBoundingClientRect().top - y); neu.focus({ preventScroll: true }); }
+      meldung(an ? 'Ab jetzt zeigt das Buch alle Rezepte ohne Alkohol' : 'Das Buch zeigt wieder die Originalzutaten');
+    });
     const zeichneZutaten = () => {
       const f = portionen / r.portionen;
       $('#p-zahl').textContent = portionen + (portionen === 1 ? ' Portion' : ' Portionen');
-      const erledigt = speicher.hol('haken_' + id, []);
+      const erledigt = speicher.hol(hakenK, []);
       $('#zutatenliste').innerHTML = r.zutaten.map((g, gi) => `<div class="zgruppe">${g.gruppe ? `<h3>${esc(g.gruppe)}</h3>` : ''}
-        ${g.liste.map((zt, zi) => { const key = gi + '-' + zi, an = erledigt.includes(key); return `<label class="zut${an ? ' erledigt' : ''}"><input type="checkbox" data-k="${key}"${an ? ' checked' : ''}>
+        ${g.liste.map((zt, zi) => { const key = gi + '-' + zi, an = erledigt.includes(key); return `<label class="zut${an ? ' erledigt' : ''}${zt.ohne ? ' oa' : ''}"><input type="checkbox" data-k="${key}"${an ? ' checked' : ''}>
           <span class="menge">${zt.menge != null ? mengeText(zt.menge * f, zt.einheit) : ''}</span>
           <span class="name">${esc(zt.name)}${zt.hinweis ? `<span class="hinweis">${esc(zt.hinweis)}</span>` : ''}</span></label>`; }).join('')}</div>`).join('');
     };
     zeichneZutaten();
     $('#zutatenliste').addEventListener('change', e => {
       const k = e.target.dataset.k; if (!k) return;
-      let l = speicher.hol('haken_' + id, []); l = e.target.checked ? [...l, k] : l.filter(x => x !== k);
-      speicher.setz('haken_' + id, l); e.target.closest('.zut').classList.toggle('erledigt', e.target.checked);
+      let l = speicher.hol(hakenK, []); l = e.target.checked ? [...l, k] : l.filter(x => x !== k);
+      speicher.setz(hakenK, l); e.target.closest('.zut').classList.toggle('erledigt', e.target.checked);
     });
     $('#p-minus').onclick = () => { if (portionen > 1) { portionen--; speicher.setz('portionen_' + id, portionen); zeichneZutaten(); } };
     $('#p-plus').onclick = () => { if (portionen < 60) { portionen++; speicher.setz('portionen_' + id, portionen); zeichneZutaten(); } };
     $('#fav').onclick = () => { const an = fav.umschalten(id); const b = $('#fav'); b.classList.toggle('an', an); b.innerHTML = (an ? I.herzVoll : I.herz) + ` <span>${an ? 'Gemerkt' : 'Merken'}</span>`; };
-    $('#einkauf').onclick = () => { einkauf.hinzu(r, portionen); meldung('Zutaten für ' + portionen + ' Portionen auf der Einkaufsliste'); };
+    $('#einkauf').onclick = () => { einkauf.hinzu(r, portionen, ohne && hatAlk); meldung('Zutaten für ' + portionen + ' Portionen auf der Einkaufsliste' + (ohne && hatAlk ? ' – ohne Alkohol' : '')); };
     $('#drucken').onclick = () => window.print();
     $('#km-start').onclick = () => kochmodus(r, () => portionen, false);
     if (KB._kmWieder && KB._kmWieder.id === r.id) { const st = KB._kmWieder.schritt; KB._kmWieder = null; setTimeout(() => kochmodus(r, () => portionen, false, st), 300); }
@@ -1232,7 +1259,7 @@ ${legendenHTML()}
       r.zutaten.map(g => `<div class="zgruppe">${g.gruppe ? `<h3>${esc(g.gruppe)}</h3>` : ''}${g.liste.map(zt => `<div class="zut" style="grid-template-columns:92px 1fr"><span class="menge">${zt.menge != null ? mengeText(zt.menge * f, zt.einheit) : ''}</span><span>${esc(zt.name)}</span></div>`).join('')}</div>`).join('');
 
     const status = t => { const s = q('#km-status'); if (s) s.textContent = t; };
-    const schrittText = k => { const s = r.schritte[k]; return `Schritt ${k + 1} von ${n}. ${s.titel}. ${s.text}${s.tipp ? ' Kniff: ' + s.tipp : ''}`; };
+    const schrittText = k => { const s = r.schritte[k]; return `Schritt ${k + 1} von ${n}. ${s.titel}. ${s.text}${s.ohne ? ' Ohne Alkohol: ' + s.ohne : ''}${s.tipp ? ' Kniff: ' + s.tipp : ''}`; };
     const sprechbar = t => t.replace(/(\d+)\s*°C/g, '$1 Grad').replace(/(\d+)\s*-\s*(\d+)/g, '$1 bis $2').replace(/\bca\.\s/g, 'circa ').replace(/\bz\. ?B\./g, 'zum Beispiel').replace(/\bEL\b/g, 'Esslöffel').replace(/\bTL\b/g, 'Teelöffel').replace(/\bMin\./g, 'Minuten').replace(/\bStd\./g, 'Stunden').replace(/½/g, 'ein halb').replace(/¼/g, 'ein viertel').replace(/¾/g, 'drei viertel');
     function lies(k) {
       KB.sprecher.sprich(sprechbar(schrittText(k)), () => {
@@ -1257,6 +1284,7 @@ ${legendenHTML()}
         <div class="km-bild">${KB.schrittbild(s.aktion, r.farben, r.id + i)}</div>
         <div><div class="km-zahl">Schritt ${i + 1} von ${n}</div><h2>${esc(s.titel)}</h2>
           <p class="km-text">${esc(s.text)}</p>
+          ${s.ohne ? `<div class="tipp oa-tipp"><b>Ohne Alkohol:</b> ${esc(s.ohne)}</div>` : ''}
           ${s.tipp ? `<div class="tipp"><b>Kniff:</b> ${esc(s.tipp)}</div>` : ''}
           ${s.dauer ? `<button class="timer-knopf" id="km-timer">${I.uhr} Timer ${zeitText(s.dauer)} starten</button>` : ''}
         </div></div>`;
@@ -1451,6 +1479,58 @@ ${legendenHTML()}
 
   /* ---------- Einkaufsliste ---------- */
   const EKAPP = PRIVAT && !!(KB.einkaufApp && KB.einkaufApp.sende);
+  /* ---------- Seite „Kochen ohne Alkohol“: Schalter fürs ganze Buch, Ersatz-Rechner, Übersicht ---------- */
+  function seiteOhneAlkohol(main) {
+    main.dataset.titel = 'Kochen ohne Alkohol';
+    const teil = z => [z.menge != null ? mengeText(z.menge, z.einheit) : '', z.name].filter(Boolean).join(' ');
+    const w = { a: 'rot', z: 'fleisch', m: 250, ...speicher.hol('oaRechner', {}) };
+    /* Übersicht: typische Menge und typischer Zweck je Alkohol */
+    const TAFEL = [
+      ['Wein', [['Rotwein in Soße und Braten', 'rot', 'fleisch', 250], ['Rotwein in Kuchen und Kompott', 'rot', 'suess', 100], ['Weißwein in Soße und Risotto', 'weiss', 'veg', 100], ['Weißwein bei Fisch und Muscheln', 'weiss', 'fisch', 250], ['Weißwein im Dessert', 'weiss', 'suess', 100], ['Sekt, Prosecco, Champagner', 'schaum', 'suess', 100], ['Portwein, Madeira, Marsala in Soße', 'suesswein', 'fleisch', 100], ['Marsala, Portwein im Dessert', 'suesswein', 'suess', 100], ['Trockener Sherry', 'sherry', 'fleisch', 50], ['Wermut', 'wermut', 'fisch', 50]]],
+      ['Bier', [['Dunkles Bier zum Braten', 'bierdunkel', 'fleisch', 500], ['Dunkles Bier im Brotteig', 'bierdunkel', 'suess', 200], ['Helles Bier in Eintopf und Soße', 'bierhell', 'fleisch', 330], ['Helles Bier im Ausbackteig', 'bierhell', 'teig', 250]]],
+      ['Schnaps und Weinbrand', [['Cognac, Weinbrand in Soße', 'brand', 'fleisch', 45], ['Cognac, Whisky im Dessert', 'brand', 'suess', 45], ['Rum in Teig und Creme', 'rum', 'suess', 30], ['Kirschwasser in Torte und Creme', 'kirsch', 'suess', 60], ['Ouzo, Pastis, Arak', 'anis', 'fisch', 50], ['Schnaps im Ausbackteig', 'klar', 'teig', 15]]],
+      ['Likör', [['Orangenlikör', 'orange', 'suess', 40], ['Amaretto', 'mandel', 'suess', 40], ['Eierlikör', 'eierlikoer', 'suess', 200], ['Limoncello', 'limoncello', 'suess', 80], ['Aperol, Campari', 'aperol', 'suess', 60]]],
+      ['Asiatische Küche', [['Sake', 'sake', 'fisch', 60], ['Mirin', 'mirin', 'fleisch', 60], ['Shaoxing-Reiswein', 'shaoxing', 'fleisch', 30]]],
+      ['Aroma', [['Vanilleextrakt', 'vanille', 'suess', 5]]]
+    ];
+    const mengeAnzeige = ml => ml < 48 && ml % 15 === 0 ? mengeText(ml / 15, 'EL') : ml < 15 ? mengeText(ml / 5, 'TL') : ml + ' ml';
+    main.innerHTML = `<a class="zurueck no-print" href="#/">${I.pfeilL} Startseite</a>
+      <div class="band"><div class="band-text"><h1>Kochen ohne Alkohol</h1><p>Für jeden Alkohol im Buch der passende Ersatz, abgestimmt auf das Gericht.</p></div></div>
+      <div class="oa-seite">
+        <section class="kachel abschnitt no-print"><h2>Alle Rezepte umstellen</h2>
+          <div class="ek-sicht" role="group" aria-label="Mit oder ohne Alkohol kochen" style="margin-top:12px"><button class="ek-wahl" data-oas="0">Original</button><button class="ek-wahl" data-oas="1">Ohne Alkohol</button></div>
+          <p>Bei „Ohne Alkohol“ tauscht das Buch die Zutaten selbst aus: im Rezept, im Kochmodus, beim Vorlesen und auf der Einkaufsliste.</p></section>
+        <section class="kachel abschnitt" aria-labelledby="h-oar"><h2 id="h-oar">Ersatz-Rechner</h2>
+          <p>Auch für Rezepte aus anderen Kochbüchern.</p>
+          <div class="oa-form no-print">
+            <label>Im Rezept steht<select id="oa-a">${OA.RECHNER.map(([n, a]) => `<option value="${a}"${a === w.a ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+            <label>Du kochst<select id="oa-z">${OA.ZWECK.map(([z, n]) => `<option value="${z}"${z === w.z ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+            <label>Menge in ml<input id="oa-m" type="number" inputmode="numeric" min="5" max="3000" step="5" value="${+w.m || 250}"></label>
+          </div>
+          <div class="oa-ergebnis" id="oa-erg" aria-live="polite"></div>
+          <p class="oa-klein">1 EL = 15 ml, 1 TL = 5 ml</p></section>
+        ${TAFEL.map(([g, l]) => `<section class="kachel abschnitt"><h2>${esc(g)}</h2><div class="oa-tafel">${l.map(([n, a, z, ml]) => { const e = OA.rechne(a, z, ml); return `<div class="oa-zeile"><h3>${esc(n)}</h3>
+            <p class="oa-mix"><b>${mengeAnzeige(ml)}</b> ersetzt du durch ${e.z.map(x => esc(teil(x))).join(' + ')}</p>${e.tipp ? `<p>${esc(e.tipp)}</p>` : ''}${e.auch ? `<p><b>Geht auch:</b> ${esc(e.auch)}</p>` : ''}</div>`; }).join('')}</div></section>`).join('')}
+        <section class="kachel abschnitt"><h2>Gut zu wissen</h2><ul class="aufzaehlung">
+          <li><b>Alkohol verkocht nicht ganz.</b> Nach einer Untersuchung des US-Landwirtschaftsministeriums sind nach 15 Minuten Köcheln noch rund 40 Prozent übrig, nach einer Stunde 25 und nach zweieinhalb Stunden 5 Prozent. Beim Flambieren bleiben etwa 75 Prozent.</li>
+          <li><b>„Alkoholfrei“ heißt nicht null.</b> Alkoholfreier Wein und alkoholfreies Bier dürfen bis 0,5 Prozent Alkohol enthalten. Für Kinder, Schwangere und Menschen, die ganz auf Alkohol verzichten, nimm die Mischungen oben. Sie kommen ohne diese Getränke aus.</li>
+          <li><b>Spuren gibt es trotzdem.</b> Essig, Fruchtsaft, Sojasauce und Hefeteig können von Natur aus winzige Mengen enthalten. Bei fertigem Aroma, Sirup und Fond lohnt der Blick auf die Zutatenliste.</li>
+          <li><b>Süße und Salz im Blick behalten.</b> Saft bringt Zucker mit, Fond bringt Salz mit. Beides erst nach dem Einkochen abschmecken.</li></ul></section>
+      </div>`;
+    const stand = () => $$('[data-oas]', main).forEach(b => { const an = (b.dataset.oas === '1') === ohneAn(); b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
+    $$('[data-oas]', main).forEach(b => b.onclick = () => { speicher.setz('ohneAlkohol', b.dataset.oas === '1'); stand(); });
+    stand();
+    const zeichne = () => {
+      const a = $('#oa-a').value, z = $('#oa-z').value, m = Math.max(1, Math.min(3000, parseFloat($('#oa-m').value) || 0));
+      if (!parseFloat($('#oa-m').value)) { $('#oa-erg').innerHTML = '<p>Bitte eine Menge eintragen.</p>'; return; }
+      speicher.setz('oaRechner', { a, z, m });
+      const e = OA.rechne(a, z, m);
+      $('#oa-erg').innerHTML = `<ul>${e.z.map(x => `<li><b>${x.menge != null ? mengeText(x.menge, x.einheit) : ''}</b> ${esc(x.name)}${x.hinweis ? `<span>${esc(x.hinweis)}</span>` : ''}</li>`).join('')}</ul>${e.tipp ? `<p>${esc(e.tipp)}</p>` : ''}${e.auch ? `<p><b>Geht auch:</b> ${esc(e.auch)}</p>` : ''}`;
+    };
+    ['oa-a', 'oa-z', 'oa-m'].forEach(i => $('#' + i).addEventListener('input', zeichne));
+    zeichne();
+  }
+
   function seiteEinkauf(main) {
     main.dataset.titel = 'Einkaufsliste';
     const l = einkauf.alle();
@@ -1462,7 +1542,7 @@ ${legendenHTML()}
           <button class="ek-wahl${gesamt ? ' an' : ''}" data-sicht="gesamt" aria-pressed="${gesamt}">Alles zusammen</button></div>
         <div class="knoepfe ek-knoepfe no-print">
           <button class="knopf" id="ek-druck">${I.druck} Drucken</button>${gesamt ? '<button class="knopf" id="ek-haken">Haken zurücksetzen</button>' : '<button class="knopf" id="ek-erledigt">Abgehakte entfernen</button>'}<button class="knopf" id="ek-leer">Liste leeren</button></div>
-        ${gesamt ? '<div class="einkauf" id="ek-gesamt"><section class="kachel einkauf-gruppe"><p class="menue-rezepte">Die Liste wird zusammengerechnet …</p></section></div>' : `<div class="einkauf">${l.map((e, ei) => `<section class="kachel einkauf-gruppe"><h2>${e.menue ? esc(e.n) : `<a href="#/rezept/${e.id}">${esc(e.n)}</a>`}<span style="font-size:14px;color:var(--tinte-3);font-family:var(--ui)">${e.p} Portionen · <button class="chip" data-weg="${ei}">Entfernen</button></span></h2>
+        ${gesamt ? '<div class="einkauf" id="ek-gesamt"><section class="kachel einkauf-gruppe"><p class="menue-rezepte">Die Liste wird zusammengerechnet …</p></section></div>' : `<div class="einkauf">${l.map((e, ei) => `<section class="kachel einkauf-gruppe"><h2>${e.menue ? esc(e.n) : `<a href="#/rezept/${e.id}">${esc(e.n)}</a>`}<span style="font-size:14px;color:var(--tinte-3);font-family:var(--ui)">${e.p} Portionen${e.oa ? ' · ohne Alkohol' : ''} · <button class="chip" data-weg="${ei}">Entfernen</button></span></h2>
           ${e.menue ? `<p class="menue-rezepte">${e.rezepte.map(x => `<a href="#/rezept/${x.id}">${esc(x.n)}</a>`).join(' · ')}</p>` : ''}
           ${e.posten.map((p, pi) => `${p.abt && (pi === 0 || e.posten[pi - 1].abt !== p.abt) ? `<h3 class="abteilung">${esc(p.abt)}</h3>` : ''}<label class="zut${p.ok ? ' erledigt' : ''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-e="${ei}" data-p="${pi}"${p.ok ? ' checked' : ''}><span class="name">${esc(p.t)}${p.fuer ? `<span class="hinweis">für ${esc(p.fuer)}</span>` : ''}</span></label>`).join('')}</section>`).join('')}</div>`}`
         : `<div class="leer-hinweis">Die Einkaufsliste ist leer. Auf jeder Rezeptseite legt <b>Einkaufsliste</b> alle Zutaten für die gewählte Portionenzahl hier ab.</div>`}`;
