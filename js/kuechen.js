@@ -116,7 +116,7 @@ KB.KUECHEN.forEach(k => KB.KUECHE[k.id] = k);
 
 /* Regalreihen für breite Bildschirme (PC, Tablet quer) mit Köchen; schmale Bildschirme nutzen wischbare Reihen */
 KB.REGAL = {
-  sonder: [[['suppen', 'backbuch', 'desserts'], 'globus', 330], [['fruehstueck', 'abendbrot', 'schnell'], 'segler', 330], [['grill', 'streetfood', 'fest'], 'ferien', 380], [['gemuese', 'vorspeisen'], null]],
+  sonder: [[['suppen', 'backbuch', 'desserts'], 'globus', 330], [['fruehstueck', 'abendbrot', 'schnell'], 'segler', 330], [['grill', 'streetfood', 'fest'], 'ferien', 380], [['gemuese', 'vorspeisen', 'beilagen'], null]],
   europa: [[['deutsch', 'oesterreich', 'schweiz'], 'bayer', 372], [['italien', 'spanien', 'portugal'], 'nonna', 360],
     [['frankreich', 'benelux', 'britisch-irisch', 'griechenland', 'tuerkei'], 'kletter-frank'], [['skandinavien', 'polen', 'tschechien-slowakei'], 'eskimo', 330], [['ukraine', 'ungarn-balkan'], 'ungarn', 350]],
   asien: [[['indien', 'japan', 'thailand', 'vietnam', 'korea'], 'kletter-asien'], [['china', 'nepal-tibet', 'zentralasien'], 'duerr', 372], [['indonesien-malaysia', 'philippinen'], 'sushi', 320]],
@@ -183,7 +183,16 @@ KB.SONDER = [
   { id: 'gemuese', kurz: 'Gemüse', unter: 'Sorte für Sorte – von Erbse bis Kürbis', test: r => !!r.ge, kapitel: 'gemuese',
     cb: { bild: 'salat', farben: ['#3f8f3a', '#e8892b', '#c0392b'] }, intro: 'Ein Kapitel je Gemüsesorte: Erbsen, Möhren, Brokkoli, Kohl, Spargel, Kürbis und alles, was der Markt hergibt – jeweils auf mehrere Arten zubereitet: gedünstet, glasiert, geröstet, geschmort, gebraten, roh als Salat.' },
   { id: 'vorspeisen', kurz: 'Vorspeisen', unter: 'Der erste Gang – kalt, warm & aus aller Welt', test: r => r.g === 'vorspeise', kapitel: 'hauptkategorie',
-    cb: { bild: 'teller', farben: ['#f3ead8', '#b8273a', '#5f8f3a'] }, intro: 'Rein nur Vorspeisen: Carpaccio, Tatar, Terrinen, Antipasti, Mezze, Tapas und warme kleine Gerichte – geordnet nach Fleisch, Fisch und Vegetarischem, mit Anrichten und Vorbereiten für Gäste.' }
+    cb: { bild: 'teller', farben: ['#f3ead8', '#b8273a', '#5f8f3a'] }, intro: 'Rein nur Vorspeisen: Carpaccio, Tatar, Terrinen, Antipasti, Mezze, Tapas und warme kleine Gerichte – geordnet nach Fleisch, Fisch und Vegetarischem, mit Anrichten und Vorbereiten für Gäste.' },
+  { id: 'beilagen', kurz: 'Beilagen', unter: 'Was neben dem Braten glänzt – Ofen, Gratin, Klöße & mehr', test: r => !!r.be, kapitel: 'beilage',
+    cb: { bild: 'auflauf', farben: ['#e2b04a', '#8a4b22', '#5f8f3a'] }, intro: 'Rein nur Beilagen zu guten Gerichten: Kartoffeln in allen Formen, Gratins und Ofengemüse, Klöße, Knödel und Spätzle, Reis und Getreide, Gemüse, Salate, Brot und die kleinen Dinge, die einen Teller erst rund machen.' }
+];
+/* Kapitel des Sonderbands „Beilagen“ (Reihenfolge = Reihenfolge im Buch).
+   Ein Rezept gehört über das Feld `beilage` (Index: `be`) zu genau einem Kapitel. */
+KB.BEILAGEN = [
+  { id: 'kartoffel', name: 'Kartoffeln' }, { id: 'ofen', name: 'Aus dem Ofen & Gratins' }, { id: 'kloesse', name: 'Klöße, Knödel, Spätzle & Nudeln' },
+  { id: 'reis', name: 'Reis, Getreide & Hülsenfrüchte' }, { id: 'gemuese', name: 'Gemüsebeilagen' }, { id: 'salat', name: 'Salate als Beilage' },
+  { id: 'brot', name: 'Brot & Gebackenes' }, { id: 'kleines', name: 'Eingelegtes, Dips & Kleines' }
 ];
 KB.SONDER_ID = {}; KB.SONDER.forEach(s => { s.bg = '#223448'; s.ak = '#f39c12'; s.sonder = true; KB.SONDER_ID[s.id] = s; });
 

@@ -239,6 +239,7 @@
     else if (b.kapitel === 'gang') kapitel = Object.keys(KB.GANG).map(g => ({ name: KB.GANG[g], rezepte: alle.filter(r => r.g === g) }));
     else if (b.kapitel === 'hauptkategorie') kapitel = KB.HAUPT.map(h => ({ name: h.name, rezepte: alle.filter(r => r.h === h.id) }));
     else if (b.kapitel === 'gemuese') kapitel = KB.GEMUESE.map(g => ({ name: g.name, rezepte: alle.filter(r => r.ge === g.id) }));
+    else if (b.kapitel === 'beilage') kapitel = KB.BEILAGEN.map(g => ({ name: g.name, rezepte: alle.filter(r => r.be === g.id) }));
     else kapitel = KB.GRUPPEN.map(g => ({ name: g.name, rezepte: alle.filter(r => gruppeVonKueche(r.k) === g.id) }));
     kapitel = kapitel.filter(k => k.rezepte.length);
     const verteilt = new Set();
