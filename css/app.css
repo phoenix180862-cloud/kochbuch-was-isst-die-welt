@@ -938,3 +938,19 @@ main .kb-version-start { position: absolute; top: 10px; right: 16px; z-index: 3;
   .nav { gap: 0; }
   .nav a { padding: 8px 9px; }
 }
+
+/* Einkaufsliste: Umschalter „Pro Gericht / Alles zusammen“ und Übergabe an die Einkaufslisten-App (1.4.0) */
+.ek-sicht { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 520px; margin: 0 0 12px; border: 1.5px solid var(--linie); border-radius: 999px; overflow: hidden; background: var(--kachel); }
+.ek-wahl { min-height: 46px; padding: 8px 14px; border: 0; background: transparent; color: var(--tinte-2); font: 600 16px var(--ui); cursor: pointer; }
+.ek-wahl.an { background: var(--kobalt); color: var(--kachel); }
+.ek-knoepfe { grid-template-columns: repeat(3, max-content); margin-bottom: 14px; }
+@media (max-width: 560px) { .ek-knoepfe { grid-template-columns: 1fr 1fr; } .ek-knoepfe .knopf { min-height: 44px; } }
+.ek-app { margin-top: 18px; display: grid; gap: 8px; }
+.ek-app-text { margin: 0; font-size: 14.5px; color: var(--tinte-2); }
+.ek-app-text a { color: inherit; font-weight: 600; }
+/* Private Ansicht hat zwei Punkte mehr in der Kopfleiste (KI-Menü, Köche): am Tablet hochkant/1024 px nur Zeichen, sonst ragt die Leiste heraus */
+@media (max-width: 1080px) and (min-width: 761px) {
+  html:not(.oeffentlich) .nav { gap: 0; }
+  html:not(.oeffentlich) .nav .txt { display: none; }
+  html:not(.oeffentlich) .nav a.aktiv .txt { display: inline; }
+}

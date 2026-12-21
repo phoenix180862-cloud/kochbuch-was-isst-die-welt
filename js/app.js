@@ -598,6 +598,75 @@ ${legendenHTML()}
     })).sort((a, b) => ABT_REIHE.indexOf(a.abt) - ABT_REIHE.indexOf(b.abt) || a._n.localeCompare(b._n, 'de'))
       .map(({ _n, ...rest }) => rest);
   }
+  /* ---------- Einkaufsliste „Alles zusammen“ (Thomas 21.12.2026): gleiche Zutaten über alle Gerichte nur einmal ----------
+     Die Liste pro Gericht bleibt, wie sie ist. Hier wird aus den Rezepten neu gerechnet (nicht aus den Texten der Liste):
+     gleiche Zutat = gleicher Name ohne Klammer, Zusatz hinter dem Komma und Größenwort („mittelgroße Zwiebeln“ = „Zwiebel“);
+     Mengen gleicher Einheit werden addiert, verschiedene Einheiten stehen mit „+“ in einer Zeile. Was sich in der Sache
+     unterscheidet (rote Zwiebel, mehligkochende Kartoffeln), bleibt eine eigene Zeile. */
+  const EK_ADJ = /^(?:(?:sehr|extra)\s+)?(?:mittelgroß|mittler|klein|groß|reif|ganz|dick|dünn|jung|fest|weich|kalt|eiskalt|zimmerwarm|frisch|grob|fein)(?:e|er|es|en|em)\s+/i;
+  const EK_GLEICH = { eier: 'ei', 'äpfel': 'apfel', knoblauchzehen: 'knoblauch', knoblauchzehe: 'knoblauch' };
+  function ekName(name) {
+    let n = String(name || '').replace(/\(.*?\)/g, '').split(',')[0].replace(/\s+/g, ' ').trim();
+    n = n.replace(/^frisch\s+(?:gemahlen|gerieben|gepresst|gehackt)(?:e|er|es|en|em)\s+/i, '');
+    if (!/koriander|chili/i.test(n)) { let v; do { v = n; n = n.replace(EK_ADJ, ''); } while (n !== v && n); }
+    return n;
+  }
+  const ekGross = n => n ? n[0].toUpperCase() + n.slice(1) : '';
+  /* „Salz und Pfeffer“ ohne Menge sind zwei Posten – sonst stünde Salz mehrfach da */
+  const ekTeile = z => { const m = z.menge == null && /^(salz|pfeffer|zucker) und (.+)$/i.exec(String(z.name || '').trim()); return m ? [{ ...z, name: ekGross(m[1]) }, { ...z, name: m[2] }] : [z]; };
+  const ekSchluessel = n => { const k = n.toLowerCase(); return EK_GLEICH[k] || k; };
+  /* paare = [{ r: Rezept, f: Faktor, fuer: Name des Gerichts }] → Posten nach Abteilung sortiert */
+  function sammelPosten(paare) {
+    const m = new Map();
+    paare.forEach(({ r, f }) => r.zutaten.forEach(g => g.liste.flatMap(ekTeile).forEach(z => {
+      const name = ekName(z.name);
+      if (!name || /^(kaltes |warmes |heißes |lauwarmes |kochendes )?wasser$/i.test(name)) return;
+      const key = ekSchluessel(name);
+      const e = m.get(key) || { key, namen: [], mengen: new Map(), stueck: false, offen: false, fuer: new Set() };
+      if (!e.namen.includes(name)) e.namen.push(name);
+      if (z.menge == null) e.offen = true;
+      else { const u = z.einheit === 'Stück' ? '' : (z.einheit || ''); if (z.einheit === 'Stück') e.stueck = true; e.mengen.set(u, (e.mengen.get(u) || 0) + z.menge * f); }
+      e.fuer.add(r.name);
+      m.set(key, e);
+    })));
+    /* Mehrzahl zur Einzahl: „Zwiebeln“ und „Zwiebel“ sind derselbe Posten – nur wenn es beide Schreibweisen gibt */
+    [...m.keys()].forEach(k => {
+      const ziel = k.endsWith('n') && m.has(k.slice(0, -1)) ? m.get(k.slice(0, -1)) : null, e = m.get(k);
+      if (!ziel) return;
+      e.namen.forEach(n => { if (!ziel.namen.includes(n)) ziel.namen.push(n); });
+      e.mengen.forEach((v, u) => ziel.mengen.set(u, (ziel.mengen.get(u) || 0) + v));
+      ziel.stueck = ziel.stueck || e.stueck; ziel.offen = ziel.offen || e.offen; e.fuer.forEach(x => ziel.fuer.add(x));
+      m.delete(k);
+    });
+    return [...m.values()].map(e => {
+      const name = e.namen.slice().sort((a, b) => b.length - a.length)[0];
+      const teile = [...e.mengen].filter(([, v]) => v > 0).map(([u, v]) => mengeText(v, u || (e.stueck ? 'Stück' : '')));
+      return {
+        k: e.key, abt: abteilungVon(name), fuer: [...e.fuer].join(', '), _n: name,
+        t: (teile.length ? teile.join(' + ') + ' ' + name : ekGross(name)) + (e.offen ? (teile.length ? ' (plus nach Geschmack)' : ' (nach Bedarf)') : ''),
+        app: ekGross(name) + (teile.length ? ' (' + teile.join(' + ') + ')' : '')
+      };
+    }).sort((a, b) => ABT_REIHE.indexOf(a.abt) - ABT_REIHE.indexOf(b.abt) || a._n.localeCompare(b._n, 'de'))
+      .map(({ _n, ...rest }) => rest);
+  }
+  /* Die ganze Einkaufsliste (einzelne Gerichte und Menüs) zu einer Liste zusammenrechnen */
+  async function sammelEinkauf(liste) {
+    const idsVon = e => e.menue ? (e.rezepte || []).map(x => x.id) : [e.id];
+    await ladeRezepte(liste.flatMap(idsVon));
+    const paare = [], lose = [], gerichte = [];
+    liste.forEach(e => {
+      const rez = idsVon(e).map(id => KB.REZ[id]);
+      if (!rez.length || rez.some(r => !r)) {   /* Rezept nicht mehr im Buch: seine Posten unverändert übernehmen */
+        gerichte.push(e.n);
+        (e.posten || []).forEach(p => lose.push({ k: 'x|' + norm(p.t), abt: p.abt || 'Sonstiges', fuer: e.n, t: p.t, app: p.t }));
+        return;
+      }
+      rez.forEach(r => { if (!gerichte.includes(r.name)) gerichte.push(r.name); paare.push({ r, f: e.p / (r.portionen || 4) }); });
+    });
+    const posten = sammelPosten(paare).concat(lose)
+      .sort((a, b) => ABT_REIHE.indexOf(a.abt) - ABT_REIHE.indexOf(b.abt));
+    return { posten, gerichte };
+  }
   async function menueAufEinkaufsliste(titel, ids, personen) {
     const rezepte = await ladeRezepte(ids);
     const posten = sammelZutaten(rezepte, personen);
@@ -1381,27 +1450,73 @@ ${legendenHTML()}
   }
 
   /* ---------- Einkaufsliste ---------- */
+  const EKAPP = PRIVAT && !!(KB.einkaufApp && KB.einkaufApp.sende);
   function seiteEinkauf(main) {
     main.dataset.titel = 'Einkaufsliste';
     const l = einkauf.alle();
+    const gesamt = l.length > 0 && speicher.hol('einkaufSicht', 'gericht') === 'gesamt';
     main.innerHTML = `<a class="zurueck no-print" href="#/">${I.pfeilL} Startseite</a>
       <div class="band"><div class="band-text"><h1>Einkaufsliste</h1><p>${l.length ? 'Abhaken beim Einkaufen – die Liste bleibt auf diesem Gerät gespeichert.' : ''}</p></div></div>
-      ${l.length ? `<div class="knoepfe no-print" style="grid-template-columns:repeat(3,max-content);margin-bottom:14px">
-          <button class="knopf" id="ek-druck">${I.druck} Drucken</button><button class="knopf" id="ek-erledigt">Abgehakte entfernen</button><button class="knopf" id="ek-leer">Liste leeren</button></div>
-        <div class="einkauf">${l.map((e, ei) => `<section class="kachel einkauf-gruppe"><h2>${e.menue ? esc(e.n) : `<a href="#/rezept/${e.id}">${esc(e.n)}</a>`}<span style="font-size:14px;color:var(--tinte-3);font-family:var(--ui)">${e.p} Portionen · <button class="chip" data-weg="${ei}">Entfernen</button></span></h2>
+      ${l.length ? `<div class="ek-sicht no-print" role="group" aria-label="Ansicht der Einkaufsliste">
+          <button class="ek-wahl${gesamt ? '' : ' an'}" data-sicht="gericht" aria-pressed="${!gesamt}">Pro Gericht</button>
+          <button class="ek-wahl${gesamt ? ' an' : ''}" data-sicht="gesamt" aria-pressed="${gesamt}">Alles zusammen</button></div>
+        <div class="knoepfe ek-knoepfe no-print">
+          <button class="knopf" id="ek-druck">${I.druck} Drucken</button>${gesamt ? '<button class="knopf" id="ek-haken">Haken zurücksetzen</button>' : '<button class="knopf" id="ek-erledigt">Abgehakte entfernen</button>'}<button class="knopf" id="ek-leer">Liste leeren</button></div>
+        ${gesamt ? '<div class="einkauf" id="ek-gesamt"><section class="kachel einkauf-gruppe"><p class="menue-rezepte">Die Liste wird zusammengerechnet …</p></section></div>' : `<div class="einkauf">${l.map((e, ei) => `<section class="kachel einkauf-gruppe"><h2>${e.menue ? esc(e.n) : `<a href="#/rezept/${e.id}">${esc(e.n)}</a>`}<span style="font-size:14px;color:var(--tinte-3);font-family:var(--ui)">${e.p} Portionen · <button class="chip" data-weg="${ei}">Entfernen</button></span></h2>
           ${e.menue ? `<p class="menue-rezepte">${e.rezepte.map(x => `<a href="#/rezept/${x.id}">${esc(x.n)}</a>`).join(' · ')}</p>` : ''}
-          ${e.posten.map((p, pi) => `${p.abt && (pi === 0 || e.posten[pi - 1].abt !== p.abt) ? `<h3 class="abteilung">${esc(p.abt)}</h3>` : ''}<label class="zut${p.ok ? ' erledigt' : ''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-e="${ei}" data-p="${pi}"${p.ok ? ' checked' : ''}><span class="name">${esc(p.t)}${p.fuer ? `<span class="hinweis">für ${esc(p.fuer)}</span>` : ''}</span></label>`).join('')}</section>`).join('')}</div>`
+          ${e.posten.map((p, pi) => `${p.abt && (pi === 0 || e.posten[pi - 1].abt !== p.abt) ? `<h3 class="abteilung">${esc(p.abt)}</h3>` : ''}<label class="zut${p.ok ? ' erledigt' : ''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-e="${ei}" data-p="${pi}"${p.ok ? ' checked' : ''}><span class="name">${esc(p.t)}${p.fuer ? `<span class="hinweis">für ${esc(p.fuer)}</span>` : ''}</span></label>`).join('')}</section>`).join('')}</div>`}`
         : `<div class="leer-hinweis">Die Einkaufsliste ist leer. Auf jeder Rezeptseite legt <b>Einkaufsliste</b> alle Zutaten für die gewählte Portionenzahl hier ab.</div>`}`;
     if (!l.length) return;
-    main.addEventListener('change', e => {
+    $$('.ek-wahl', main).forEach(b => b.onclick = () => { speicher.setz('einkaufSicht', b.dataset.sicht); KB._scrollMerken = true; route(); });
+    $('#ek-druck').onclick = () => window.print();
+    $('#ek-leer').onclick = () => { if (confirm('Die ganze Einkaufsliste leeren?')) { einkauf.setz([]); speicher.setz('einkaufGesamt', {}); route(); } };
+    if (gesamt) {
+      $('#ek-haken').onclick = () => { speicher.setz('einkaufGesamt', {}); KB._scrollMerken = true; route(); };
+      return einkaufGesamt(main);
+    }
+    $('.einkauf', main).addEventListener('change', e => {
       const t = e.target; if (t.dataset.e == null) return;
       const liste = einkauf.alle(); liste[t.dataset.e].posten[t.dataset.p].ok = t.checked; einkauf.setz(liste);
       t.closest('.zut').classList.toggle('erledigt', t.checked);
     });
     $$('[data-weg]', main).forEach(b => b.onclick = () => { const li = einkauf.alle(); li.splice(+b.dataset.weg, 1); einkauf.setz(li); route(); });
-    $('#ek-druck').onclick = () => window.print();
     $('#ek-erledigt').onclick = () => { einkauf.setz(einkauf.alle().map(e => ({ ...e, posten: e.posten.filter(p => !p.ok) })).filter(e => e.posten.length)); route(); };
-    $('#ek-leer').onclick = () => { if (confirm('Die ganze Einkaufsliste leeren?')) { einkauf.setz([]); route(); } };
+  }
+  /* Ansicht „Alles zusammen“: eine einzige Liste zum Einkaufen; die Haken hier gehören nur zu dieser Ansicht */
+  async function einkaufGesamt(main) {
+    const box = $('#ek-gesamt', main);
+    let s;
+    try { s = await sammelEinkauf(einkauf.alle()); }
+    catch (e) { box.innerHTML = '<div class="leer-hinweis">Die Rezepte ließen sich gerade nicht laden. Die Liste „Pro Gericht“ steht weiter bereit.</div>'; return; }
+    if (!box.isConnected) return;
+    const alt = speicher.hol('einkaufGesamt', {}), ok = {};
+    s.posten.forEach(p => { if (alt[p.k]) ok[p.k] = true; });
+    const offenZahl = () => s.posten.filter(p => !ok[p.k]).length;
+    box.innerHTML = `<section class="kachel einkauf-gruppe"><h2>Alles zusammen<span style="font-size:14px;color:var(--tinte-3);font-family:var(--ui)" id="ek-zahl"></span></h2>
+      <p class="menue-rezepte">${s.gerichte.map(esc).join(' · ')}</p>
+      ${s.posten.map((p, pi) => `${pi === 0 || s.posten[pi - 1].abt !== p.abt ? `<h3 class="abteilung">${esc(p.abt)}</h3>` : ''}<label class="zut${ok[p.k] ? ' erledigt' : ''}" style="grid-template-columns:22px 1fr"><input type="checkbox" data-g="${pi}"${ok[p.k] ? ' checked' : ''}><span class="name">${esc(p.t)}${s.gerichte.length > 1 && p.fuer ? `<span class="hinweis">für ${esc(p.fuer)}</span>` : ''}</span></label>`).join('')}
+      ${EKAPP ? `<div class="ek-app no-print"><button class="knopf haupt" id="ek-app">${I.korb} In die Einkaufslisten-App übernehmen</button>
+        <p class="ek-app-text" id="ek-app-text" role="status">Alles, was hier nicht abgehakt ist, kommt auf die gemeinsame Einkaufsliste. Was schon im Haus ist, vorher abhaken.</p></div>` : ''}
+    </section>`;
+    const zahl = () => { const o = offenZahl(); $('#ek-zahl', box).textContent = (o === s.posten.length ? s.posten.length + ' Posten' : o + ' von ' + s.posten.length + ' Posten offen') + ' · ' + (s.gerichte.length === 1 ? 'ein Gericht' : s.gerichte.length + ' Gerichte'); };
+    zahl();
+    box.addEventListener('change', e => {
+      const t = e.target; if (t.dataset.g == null) return;
+      const p = s.posten[t.dataset.g]; if (t.checked) ok[p.k] = true; else delete ok[p.k];
+      speicher.setz('einkaufGesamt', ok); t.closest('.zut').classList.toggle('erledigt', t.checked); zahl();
+    });
+    const kn = $('#ek-app', box); if (!kn) return;
+    kn.onclick = async () => {
+      const tx = $('#ek-app-text', box), offen = s.posten.filter(p => !ok[p.k]);
+      if (!offen.length) { tx.textContent = 'Es ist nichts mehr offen – alles ist abgehakt.'; return; }
+      kn.disabled = true; tx.textContent = 'Die Einkaufslisten-App wird gefüllt …';
+      try {
+        const r = await KB.einkaufApp.sende(offen.map(p => p.app));
+        tx.innerHTML = (r.neu ? (r.neu === 1 ? 'Ein Artikel steht' : r.neu + ' Artikel stehen') + ' jetzt in der Einkaufslisten-App' : 'Es war nichts Neues dabei')
+          + (r.schon ? (r.schon === 1 ? ' – einer stand' : ' – ' + r.schon + ' standen') + ' dort schon drauf' : '') + `. <a href="${KB.einkaufApp.ADRESSE}" target="_blank" rel="noopener">Einkaufslisten-App öffnen</a>`;
+      } catch (e) { tx.textContent = e.message || 'Die Einkaufslisten-App ist gerade nicht erreichbar.'; }
+      kn.disabled = false;
+    };
   }
 
   /* ---------- KI-Menüplaner ---------- */
