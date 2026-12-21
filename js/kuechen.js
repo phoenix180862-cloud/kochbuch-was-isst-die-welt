@@ -116,7 +116,7 @@ KB.KUECHEN.forEach(k => KB.KUECHE[k.id] = k);
 
 /* Regalreihen für breite Bildschirme (PC, Tablet quer) mit Köchen; schmale Bildschirme nutzen wischbare Reihen */
 KB.REGAL = {
-  sonder: [[['suppen', 'backbuch', 'desserts'], 'globus', 330], [['fruehstueck', 'abendbrot', 'schnell'], 'segler', 330], [['grill', 'streetfood', 'fest'], 'ferien', 380]],
+  sonder: [[['suppen', 'backbuch', 'desserts'], 'globus', 330], [['fruehstueck', 'abendbrot', 'schnell'], 'segler', 330], [['grill', 'streetfood', 'fest'], 'ferien', 380], [['gemuese', 'vorspeisen'], null]],
   europa: [[['deutsch', 'oesterreich', 'schweiz'], 'bayer', 372], [['italien', 'spanien', 'portugal'], 'nonna', 360],
     [['frankreich', 'benelux', 'britisch-irisch', 'griechenland', 'tuerkei'], 'kletter-frank'], [['skandinavien', 'polen', 'tschechien-slowakei'], 'eskimo', 330], [['ukraine', 'ungarn-balkan'], 'ungarn', 350]],
   asien: [[['indien', 'japan', 'thailand', 'vietnam', 'korea'], 'kletter-asien'], [['china', 'nepal-tibet', 'zentralasien'], 'duerr', 372], [['indonesien-malaysia', 'philippinen'], 'sushi', 320]],
@@ -146,6 +146,20 @@ KB.KOCHBILD = {
 };
 KB.KOECHE_HANDY = { sonder: ['segler', 'ferien'], europa: ['bayer', 'nonna', 'eskimo', 'ungarn'], asien: ['duerr', 'sushi'], orient: ['orient'], afrika: ['wok'], amerika: ['mexiko', 'kanada', 'gaucho'], ozeanien: ['aussie'] };
 
+/* Gemüsesorten = Kapitel des Sonderbands „Gemüse“ (Reihenfolge = Reihenfolge im Buch).
+   Ein Rezept gehört über das Feld `gemuese` (Index: `ge`) zu genau einer Sorte. */
+KB.GEMUESE = [
+  { id: 'erbsen', name: 'Erbsen & Zuckerschoten' }, { id: 'moehren', name: 'Möhren & Karotten' }, { id: 'brokkoli', name: 'Brokkoli' },
+  { id: 'blumenkohl', name: 'Blumenkohl' }, { id: 'bohnen', name: 'Grüne Bohnen' }, { id: 'spinat', name: 'Spinat, Mangold & Pak Choi' },
+  { id: 'kohlrabi', name: 'Kohlrabi' }, { id: 'rosenkohl', name: 'Rosenkohl' }, { id: 'kohl', name: 'Weißkohl, Wirsing & Rotkohl' },
+  { id: 'spargel', name: 'Spargel' }, { id: 'zucchini', name: 'Zucchini' }, { id: 'aubergine', name: 'Aubergine' },
+  { id: 'paprika', name: 'Paprika' }, { id: 'tomate', name: 'Tomaten' }, { id: 'kuerbis', name: 'Kürbis' },
+  { id: 'lauch', name: 'Lauch & Zwiebeln' }, { id: 'sellerie', name: 'Sellerie, Pastinake & Wurzeln' }, { id: 'rotebete', name: 'Rote Bete' },
+  { id: 'fenchel', name: 'Fenchel' }, { id: 'pilze', name: 'Pilze' }, { id: 'gurke', name: 'Gurken' },
+  { id: 'kartoffel', name: 'Kartoffeln & Süßkartoffeln' }, { id: 'mais', name: 'Mais' }, { id: 'artischocke', name: 'Artischocke & Chicorée' },
+  { id: 'bunt', name: 'Bunte Gemüseküche' }
+];
+
 /* Sonderbände – quer durch alle Küchen */
 KB.SONDER = [
   { id: 'suppen', kurz: 'Suppen & Eintöpfe', unter: 'Aus einem Topf – wärmt Leib und Seele', test: r => r.g === 'suppe' || r.g === 'eintopf', kapitel: 'gang',
@@ -165,7 +179,11 @@ KB.SONDER = [
   { id: 'streetfood', kurz: 'Street Food', unter: 'Von Bánh mì bis Bunny Chow', test: r => (r.th || []).includes('streetfood'), kapitel: 'gruppe',
     cb: { bild: 'sandwich', farben: ['#d9a441', '#c0392b', '#3a7d44'] }, intro: 'Was an den Garküchen und Imbissbuden der Welt über den Tresen geht – zum Nachmachen zu Hause.' },
   { id: 'fest', kurz: 'Festtagsküche', unter: 'Weihnachten, Ostern & Feste der Welt', test: r => (r.th || []).includes('fest'), kapitel: 'gruppe',
-    cb: { bild: 'braten-scheiben', farben: ['#7a3e1d', '#c0392b', '#f2c14e'] }, intro: 'Weihnachten, Ostern, Ramadan, Chinesisches Neujahr und Hochzeiten: was die Welt an ihren Festtagen kocht.' }
+    cb: { bild: 'braten-scheiben', farben: ['#7a3e1d', '#c0392b', '#f2c14e'] }, intro: 'Weihnachten, Ostern, Ramadan, Chinesisches Neujahr und Hochzeiten: was die Welt an ihren Festtagen kocht.' },
+  { id: 'gemuese', kurz: 'Gemüse', unter: 'Sorte für Sorte – von Erbse bis Kürbis', test: r => !!r.ge, kapitel: 'gemuese',
+    cb: { bild: 'salat', farben: ['#3f8f3a', '#e8892b', '#c0392b'] }, intro: 'Ein Kapitel je Gemüsesorte: Erbsen, Möhren, Brokkoli, Kohl, Spargel, Kürbis und alles, was der Markt hergibt – jeweils auf mehrere Arten zubereitet: gedünstet, glasiert, geröstet, geschmort, gebraten, roh als Salat.' },
+  { id: 'vorspeisen', kurz: 'Vorspeisen', unter: 'Der erste Gang – kalt, warm & aus aller Welt', test: r => r.g === 'vorspeise', kapitel: 'hauptkategorie',
+    cb: { bild: 'teller', farben: ['#f3ead8', '#b8273a', '#5f8f3a'] }, intro: 'Rein nur Vorspeisen: Carpaccio, Tatar, Terrinen, Antipasti, Mezze, Tapas und warme kleine Gerichte – geordnet nach Fleisch, Fisch und Vegetarischem, mit Anrichten und Vorbereiten für Gäste.' }
 ];
 KB.SONDER_ID = {}; KB.SONDER.forEach(s => { s.bg = '#223448'; s.ak = '#f39c12'; s.sonder = true; KB.SONDER_ID[s.id] = s; });
 

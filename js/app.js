@@ -238,6 +238,7 @@
     if (!b.sonder) kapitel = KB.KAPITEL.map(k => ({ name: k.name, rezepte: alle.filter(k.test) }));
     else if (b.kapitel === 'gang') kapitel = Object.keys(KB.GANG).map(g => ({ name: KB.GANG[g], rezepte: alle.filter(r => r.g === g) }));
     else if (b.kapitel === 'hauptkategorie') kapitel = KB.HAUPT.map(h => ({ name: h.name, rezepte: alle.filter(r => r.h === h.id) }));
+    else if (b.kapitel === 'gemuese') kapitel = KB.GEMUESE.map(g => ({ name: g.name, rezepte: alle.filter(r => r.ge === g.id) }));
     else kapitel = KB.GRUPPEN.map(g => ({ name: g.name, rezepte: alle.filter(r => gruppeVonKueche(r.k) === g.id) }));
     kapitel = kapitel.filter(k => k.rezepte.length);
     const verteilt = new Set();
@@ -407,7 +408,7 @@
     main.dataset.titel = '';
     document.body.classList.add('ist-start');
     const sonderIds = KB.SONDER.map(s => s.id);
-    const sonder = kontinentHTML('sonder', 'Sonderbände', 'Quer durch alle Küchen – Suppen, Backen, Desserts, Grillen, Street Food und Feste', 'Suppen, Backen, Grillen, Feste & mehr', '243,156,18',
+    const sonder = kontinentHTML('sonder', 'Sonderbände', 'Quer durch alle Küchen – Suppen, Backen, Desserts, Grillen, Street Food, Feste, Gemüse und Vorspeisen', 'Suppen, Backen, Grillen, Gemüse, Vorspeisen & mehr', '243,156,18',
       KB.REGAL.sonder.map(([ids, koch, h]) => regalReiheHTML(ids, koch, h)), sonderIds);
     const welt = KB.GRUPPEN.map(g => kontinentHTML(g.id, g.name, g.satz, g.kurzsatz, g.glanz,
       (KB.REGAL[g.id] || []).map(([ids, koch, h]) => regalReiheHTML(ids, koch, h)),
@@ -842,7 +843,7 @@ ${legendenHTML()}
   const RUNDGANG = [
     ['.legenden', 'Willkommen!', PRIVAT ? 'Das ist „Was isst die Welt?“ – das Weltkochbuch von Thomas Willwacher. Ganz oben steht Paul Bocuse, der Koch des Jahrhunderts. Tipp ihn an, dann öffnen sich seine Spezialrezepte.' : 'Das ist „Was isst die Welt?“ – das Weltkochbuch von Thomas Willwacher. Ganz oben steht der Meisterkoch Frankreichs. Tipp ihn an, dann öffnen sich seine Spezialrezepte.'],
     ['.start-kopf2', 'Suchen & planen', (PRIVAT ? 'Hier findest du jedes Gericht nach Name, Zutat, Land oder Koch.' : 'Hier findest du jedes Gericht nach Name, Zutat oder Land.') + ' Der Menü-Baukasten stellt dir ein ganzes Menü zusammen – mit Seitenangaben und fertiger Einkaufsliste.'],
-    ['section[aria-labelledby="k-sonder"]', 'Die Sonderbände', 'Quer durch alle Küchen: Suppen & Eintöpfe, Backbuch, Desserts, Frühstück, Grillen, Street Food und Festtagsküche.'],
+    ['section[aria-labelledby="k-sonder"]', 'Die Sonderbände', 'Quer durch alle Küchen: Suppen & Eintöpfe, Backbuch, Desserts, Frühstück, Grillen, Street Food, Festtagsküche, Gemüse und Vorspeisen.'],
     ['section[aria-labelledby="k-europa"] .leiste, section[aria-labelledby="k-europa"] .reihen-breit .reihe', 'Jedes Land ein eigenes Buch', 'Alle Länder der Welt stehen nach Kontinenten im Regal. Tipp ein Buch an – es schlägt sich auf, mit Inhaltsverzeichnis, Kapiteln und Seitenzahlen.'],
     ['.buehne', 'Die Sterneköche jedes Kontinents', PRIVAT ? 'Bei jedem Kontinent wartet sein Star-Koch. Ein Tipp auf die Figur oder den gelben Knopf zeigt alle seine Spezialrezepte, schön nach Gängen sortiert.' : 'Bei jedem Kontinent wartet ein Sternekoch. Die Figuren sind frei erfunden. Ein Tipp auf die Figur oder den gelben Knopf zeigt seine Spezialrezepte aus der Sterneküche – für die Heimküche erklärt und nach Gängen sortiert.'],
     ['#heute-knopf', 'Was kochen wir heute?', 'Keine Idee? Hier gibt es jeden Tag neue Vorschläge – schnell, leicht, deftig oder einmal um die Welt. Jedes Rezept erklärt dir jeden Handgriff, mit Kochmodus, Zeitmessern und auf Wunsch sogar mit Sprachsteuerung. Guten Appetit!'],
