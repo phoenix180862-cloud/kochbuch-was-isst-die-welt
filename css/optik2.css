@@ -1,0 +1,425 @@
+/* „Was isst die Welt?“ – Optik 2.0 (Dezember 2026), Entwurf „TW-Blau“ – von Thomas am 22.12.2026 gewählt („ganz klar TW blau“).
+   Wird nach app.css geladen. TW-Design: dunkelblauer Grund, Karten, TW-Rot als Akzent, Oswald für Überschriften,
+   Source Sans 3 für Text. Dazu große Fotos und die Fliesenmuster der Länder als Einbände.
+   Farben nur als Variablen. Dunkel ist der Grundton, hell ist umschaltbar (html[data-farbe="hell"], gemerkt in kb_farbe). */
+:root {
+  --grund: #0f1923; --grund-2: #142130; --karte: #1a2a3c;
+  --fuge: var(--grund); --fuge-dunkel: var(--grund-2); --kachel: var(--karte); --kachel-2: #223448;
+  --tinte: #e8ecf1; --tinte-2: #c0ccda; --tinte-3: #93a5bc;
+  --akz: #f4514a; --akz-knopf: #c41e1e; --akz-hell: #3a1d24; --gold: #f39c12; --gold-hell: #2c2a1d; --gut: #3fbf7a; --gut-hell: #15301f; --info: #4da6ff;
+  --kobalt: var(--akz); --kobalt-hell: var(--akz-hell); --safran: var(--gold); --safran-hell: var(--gold-hell);
+  --orange: var(--akz); --rot: #e63535; --rot-dunkel: #c41e1e; --gruen: var(--gut);
+  --linie: #2e4562; --knopf-t: #fff;
+  --schatten: 0 1px 2px rgba(0,0,0,.4), 0 14px 28px -16px rgba(0,0,0,.7);
+  --r: 12px; --r-bild: 10px;
+  --titel: 'Oswald', 'Source Sans 3', sans-serif; --kappe: uppercase; --titel-ls: .02em;
+  --lese: 'Source Sans 3', system-ui, sans-serif;
+  --logo-schrift: 'Oswald', sans-serif;
+  --logo: var(--titel);
+  --z-flaeche: #223448; --z-akz: #ff6b5e; --z-gut: #3fbf7a; --z-speck: #c98a78; --z-gurke: #7fae6a; --z-grau: #52657c; --z-sauce: #b06a42; --z-braun: #d39a5a;
+  color-scheme: dark;
+}
+html[data-farbe="hell"] {
+  --grund: #eef1f5; --grund-2: #e2e8ef; --karte: #ffffff; --kachel-2: #f4f6f9;
+  --tinte: #14202d; --tinte-2: #3b4a5b; --tinte-3: #5d6d80;
+  --akz: #c41e1e; --akz-knopf: #c41e1e; --akz-hell: #fbe6e4; --gold: #a85f00; --gold-hell: #fdf3e0; --gut: #1e8449; --gut-hell: #e6f4ec; --info: #1d6fc4;
+  --rot: #c41e1e; --rot-dunkel: #a31818;
+  --linie: #cfd8e2; --knopf-t: #fff;
+  --schatten: 0 1px 2px rgba(20,32,45,.08), 0 14px 28px -18px rgba(20,32,45,.35);
+  --z-flaeche: #f4f6f9; --z-akz: #c41e1e; --z-gut: #1e8449; --z-speck: #e9b9a6; --z-gurke: #b9c98a; --z-grau: #c8d0da; --z-sauce: #9a5a3a; --z-braun: #7a4a22;
+  color-scheme: light;
+}
+body { background: var(--grund); color: var(--tinte); -webkit-font-smoothing: antialiased; }
+.logo-word-row, .b-marke, .marke-klein { font-family: var(--logo-schrift); }
+
+/* ================= Grundbausteine ================= */
+html[data-farbe="hell"] .nur-dunkel, html:not([data-farbe="hell"]) .nur-hell { display: none !important; }
+a { color: var(--akz); }
+main { max-width: 1360px; padding: 20px 40px 90px; }
+h1, h2, h3 { font-family: var(--titel); }
+.n-ueber { font: 600 13px/1.3 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.n-kn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border-radius: var(--r); border: 1px solid var(--linie);
+  font: 600 16px/1.15 var(--ui); background: var(--karte); color: var(--tinte); text-decoration: none; cursor: pointer; position: relative; }
+.n-kn svg { width: 19px; height: 19px; flex: none; }
+.n-kn:hover { border-color: var(--tinte-3); }
+.n-kn.haupt { background: var(--akz-knopf); border-color: var(--akz-knopf); color: var(--knopf-t); }
+.n-kn.haupt:hover { filter: brightness(1.07); }
+.n-kn.leicht { background: transparent; }
+.n-kn .zahl { background: var(--rot); color: #fff; border-radius: 10px; font-size: 12px; padding: 0 6px; line-height: 18px; }
+.n-kn.fav.an { color: var(--rot); border-color: var(--rot); }
+.zurueck { background: transparent; color: var(--tinte-2); border: 0; padding: 0; box-shadow: none; font: 600 15px var(--ui); text-transform: none; letter-spacing: 0; min-height: 44px; }
+.zurueck:hover { color: var(--akz); filter: none; }
+.kachelbild { display: block; width: 100%; height: 100%; overflow: hidden; }
+.kachelbild svg { display: block; width: 100%; height: 100%; opacity: .5; transform: scale(1.65); }
+img.foto { display: block; width: 100%; height: 100%; object-fit: cover; }
+.bild > img.foto, .bild > .kachelbild { width: 100%; height: 100%; }
+.n-punkte { display: inline-flex; align-items: center; }
+.n-punkte i { width: 7px; height: 7px; border-radius: 50%; background: var(--linie); margin-right: 3px; }
+.n-punkte i.an { background: var(--gold); }
+.n-punkte i:last-of-type { margin-right: 6px; }
+.chip.an, .inhalt-filter .chip.an { background: var(--tinte); border-color: var(--tinte); color: var(--grund); }
+.inhalt-filter .chip { background: var(--karte); border-color: var(--linie); color: var(--tinte-2); min-height: 44px; }
+.alle-liste { color: var(--akz) !important; margin: 0 0 0 auto; align-self: center; text-decoration: none; }
+.monogramm { background: var(--tinte); color: var(--grund); }
+.buch-koeche a { background: var(--grund-2); color: var(--tinte); }
+.meldung { background: var(--tinte); color: var(--grund); }
+
+/* ---------- Kopfleiste ---------- */
+.kopf { background: var(--karte); border-bottom: 1px solid var(--linie); box-shadow: none; }
+.kopf-innen { max-width: 1360px; padding: 10px 40px; gap: 22px; }
+.wm { font: 600 25px/1 var(--titel); color: var(--tinte); letter-spacing: var(--titel-ls); text-transform: var(--kappe); white-space: nowrap; }
+.wm i { font-style: normal; color: var(--akz); }
+.suche-feld input { background: var(--grund); border-color: var(--linie); color: var(--tinte); }
+.nav a { color: var(--tinte-2); border-radius: 0; padding: 8px 4px; margin: 0 7px; border-bottom: 2px solid transparent; }
+.nav a:hover { background: transparent; color: var(--tinte); }
+.nav a.aktiv { background: transparent; color: var(--tinte); border-bottom-color: var(--akz); }
+.kopf-farbe { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--linie); background: transparent; color: var(--tinte-2); display: grid; place-items: center; flex: none; }
+.kopf-farbe svg { width: 20px; height: 20px; }
+.kopf-farbe .txt { display: none; }
+.tw-logo { display: inline-flex; flex: none; }
+.tw-logo img { height: 30px; width: auto; display: block; }
+.kopf .kb-version, main .kb-version { border: 1px solid var(--linie); color: var(--tinte-3); background: transparent; margin-left: 0; position: static; font-size: 12px; padding: 3px 9px; white-space: nowrap; }
+main .n-version { position: static; margin-left: 10px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+
+/* ================= Startseite ================= */
+body.ist-start .kopf { display: block; }
+body.ist-start main { max-width: 1360px; padding-top: 20px; }
+.n-buehne { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 34px 0 30px; }
+.n-titel { font: 600 80px/1.04 var(--titel); letter-spacing: var(--titel-ls); margin: 10px 0 0; color: var(--tinte); }
+.n-titel i { font-style: normal; color: var(--akz); }
+.n-lead { font: 400 21px/1.5 var(--lese); color: var(--tinte-2); max-width: 31em; margin: 22px 0 26px; }
+.n-suche { display: flex; gap: 10px; max-width: 580px; }
+.n-suche .feld { flex: 1; display: flex; align-items: center; gap: 10px; border: 1px solid var(--linie); background: var(--karte); border-radius: var(--r); padding: 0 14px; min-height: 52px; color: var(--tinte-3); }
+.n-suche .feld svg { width: 20px; height: 20px; flex: none; }
+.n-suche input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 17px; color: var(--tinte); height: 50px; }
+.n-suche .n-kn { min-height: 52px; }
+.n-schnell, .n-werkzeuge { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.n-werkzeuge { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--linie); gap: 6px 8px; }
+.n-werkzeuge .n-kn { border-color: transparent; padding: 0 12px; color: var(--tinte-2); font-size: 15.500px; }
+.n-werkzeuge .n-kn:hover { border-color: var(--linie); color: var(--tinte); }
+.n-heute { position: relative; display: block; text-decoration: none; color: var(--tinte); }
+.n-heute-bild { display: block; aspect-ratio: 4 / 3; border-radius: var(--r-bild); overflow: hidden; box-shadow: var(--schatten); background: var(--grund-2); }
+.n-heute-karte { position: absolute; left: -26px; bottom: 28px; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 14px 20px 16px; box-shadow: var(--schatten); max-width: min(360px, 86%); display: grid; gap: 4px; }
+.n-heute-karte b { font: 600 24px/1.15 var(--titel); }
+.n-heute-karte > span { font-size: 14.500px; color: var(--tinte-2); }
+.loeffel-rahmen { margin: 6px auto 0; }
+.loeffel .loeffel-logo { position: absolute; left: 32.200%; top: 50%; transform: translate(-50%, -50%); width: 330px; height: auto; inset: auto; }
+.loeffel > img.loeffel-logo { inset: auto; left: 32.200%; top: 50%; width: 330px; height: auto; }
+
+.n-kont, .n-meister { padding: 30px 0 6px; }
+.n-kont-kopf { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 20px; border-bottom: 1px solid var(--linie); padding-bottom: 12px; }
+.n-kont-kopf h2 { font: 600 34px/1.1 var(--titel); margin: 0; color: var(--tinte); }
+.n-kont-kopf p { margin: 0; color: var(--tinte-3); font: 400 17px/1.3 var(--lese); }
+.n-kont-kopf > span { margin-left: auto; font-size: 14.500px; color: var(--tinte-3); }
+.n-regal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+.n-band { position: relative; aspect-ratio: 3 / 4; border-radius: var(--r-bild); overflow: hidden; box-shadow: var(--schatten); display: flex; flex-direction: column; justify-content: flex-end; background: #3a332b; color: #fff; text-decoration: none; transition: transform .15s; }
+.n-band:hover { transform: translateY(-4px); }
+.nb-bild { position: absolute; inset: 0; }
+.n-band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 0%, rgba(0,0,0,.6) 100%); }
+.n-band.mit-foto::after { background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.8) 100%); }
+.n-band::before { content: ""; position: absolute; left: 9px; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.28); z-index: 2; box-shadow: 3px 0 0 rgba(0,0,0,.18); }
+.nb-t { position: relative; z-index: 2; padding: 14px 14px 14px 22px; display: block; }
+.nb-t small { display: block; font: 600 11px/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; opacity: .85; margin-bottom: 6px; }
+.nb-t b { display: block; font: 600 23px/1.08 var(--titel); overflow-wrap: anywhere; hyphens: auto; }
+.nb-t span { display: block; font-size: 13px; opacity: .88; margin-top: 5px; line-height: 1.25; }
+.nb-zahl { position: absolute; z-index: 2; top: 12px; right: 12px; font: 600 12px/1 var(--ui); background: rgba(0,0,0,.5); padding: 5px 8px; border-radius: 999px; }
+.n-meister-reihe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.n-koch { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 14px 16px; background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); text-decoration: none; color: var(--tinte); box-shadow: var(--schatten); }
+.n-koch:hover { border-color: var(--gold); }
+.n-muetze { grid-row: span 3; width: 52px; height: 52px; border-radius: 50%; border: 1.500px solid var(--gold); color: var(--gold); display: grid; place-items: center; }
+.n-muetze svg { width: 32px; height: 32px; }
+.n-koch b { font: 600 18px/1.2 var(--titel); }
+.n-koch-unter { font-size: 13.500px; line-height: 1.3; color: var(--tinte-3); }
+.n-koch-zahl { font: 600 13.500px/1.4 var(--ui); color: var(--akz); }
+
+/* ================= Buch ================= */
+.n-aufschlag { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); overflow: hidden; box-shadow: var(--schatten); margin: 6px 0 22px; }
+.n-auf-bild { position: relative; min-height: 520px; background: var(--grund-2); }
+.n-auf-bild > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.n-auf-text { padding: 40px 46px 34px; min-width: 0; }
+.n-auf-text h1 { font: 600 62px/1.05 var(--titel); margin: 10px 0 6px; overflow-wrap: anywhere; }
+.n-unter { font: 400 21px/1.3 var(--lese); color: var(--tinte-2); }
+.n-intro { font: 400 18px/1.6 var(--lese); color: var(--tinte-2); margin: 16px 0 18px; }
+.n-inhalt-kopf { margin: 6px 0 8px; }
+.n-inhalt { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 36px; font-size: 16px; }
+.n-inhalt li { break-inside: avoid; }
+.n-inhalt a { display: flex; align-items: baseline; gap: 8px; padding: 9px 0; min-height: 44px; border-bottom: 1px dotted var(--linie); color: var(--tinte); text-decoration: none; }
+.n-inhalt a:hover span { color: var(--akz); }
+.n-inhalt a span { flex: 1; }
+.n-inhalt a i { font-style: normal; font-size: 13px; color: var(--tinte-3); }
+.n-inhalt a em { font-style: normal; color: var(--tinte-3); font-variant-numeric: tabular-nums; min-width: 2.2em; text-align: right; }
+.n-einstieg { display: grid; gap: 3px; margin-top: 20px; padding: 14px 18px; border-left: 3px solid var(--gold); background: var(--gold-hell); border-radius: 0 var(--r) var(--r) 0; text-decoration: none; color: var(--tinte); }
+.n-einstieg b { font: 600 20px/1.2 var(--titel); }
+.n-einstieg span { font-size: 14.500px; color: var(--tinte-2); }
+.n-filter { align-items: center; margin: 0 0 4px; }
+.n-kapitel { padding-top: 8px; scroll-margin-top: 80px; }
+.n-kap-kopf { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin: 26px 0 18px; border-bottom: 1px solid var(--linie); padding-bottom: 10px; }
+.n-kap-nr { font: 400 54px/0.9 var(--titel); color: var(--akz); }
+.n-kap-kopf h2 { font: 600 32px/1.1 var(--titel); margin: 0; }
+.n-kap-zahl { color: var(--tinte-3); margin-left: auto; font-size: 15px; }
+.n-land { font: 600 13px/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin: 22px 0 12px; }
+.n-karten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.n-rk { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); overflow: hidden; box-shadow: var(--schatten); display: flex; flex-direction: column; text-decoration: none; color: var(--tinte); }
+.n-rk[hidden] { display: none; }
+.n-rk:hover { border-color: var(--tinte-3); }
+.n-rk-bild { aspect-ratio: 4 / 3; position: relative; overflow: hidden; background: var(--grund-2); display: block; }
+.n-rk-seite { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff; font: 600 12px/1 var(--ui); padding: 5px 8px; border-radius: 999px; }
+.n-rk-t { padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.n-rk-t b { font: 600 20px/1.18 var(--titel); overflow-wrap: anywhere; }
+.n-rk-kurz { font-size: 14.500px; line-height: 1.42; color: var(--tinte-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.n-rk-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.500px; color: var(--tinte-3); margin-top: auto; padding-top: 9px; border-top: 1px solid var(--linie); align-items: center; }
+.n-rk-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.n-rk-meta svg { width: 15px; height: 15px; }
+
+/* ================= Rezept ================= */
+.n-rz-kopf { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 52px; align-items: center; padding: 6px 0 30px; }
+.n-rz-bild { aspect-ratio: 4 / 3; border-radius: var(--r-bild); overflow: hidden; box-shadow: var(--schatten); background: var(--grund-2); }
+.n-rz-titel h1 { font: 600 58px/1.06 var(--titel); margin: 12px 0 10px; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.n-rz-titel .orig { font: italic 400 19px/1.3 var(--lese); color: var(--tinte-3); margin: -4px 0 10px; }
+.n-rz-titel .kurz { font: 400 20px/1.55 var(--lese); color: var(--tinte-2); margin: 0 0 20px; }
+.n-fakten { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); margin-bottom: 20px; }
+.n-fakten div { padding: 13px 18px 11px 0; margin-right: 18px; border-right: 1px solid var(--linie); }
+.n-fakten div:last-child { border: 0; margin-right: 0; padding-right: 0; }
+.n-fakten b { display: block; font: 600 23px/1.15 var(--titel); }
+.n-fakten span { font-size: 13.500px; color: var(--tinte-3); }
+.n-rz-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; }
+.n-fundstelle { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 14.500px; color: var(--tinte-3); text-decoration: none; min-height: 44px; }
+.n-fundstelle svg { width: 17px; height: 17px; }
+.n-fundstelle:hover { color: var(--akz); }
+.n-kochwort { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: center; background: var(--karte); border: 1px solid var(--linie); border-left: 4px solid var(--gold); border-radius: var(--r); padding: 24px 34px; margin: 0 0 34px; box-shadow: var(--schatten); }
+.n-kochwort .n-muetze { width: 74px; height: 74px; border: 0; grid-row: auto; }
+.n-kochwort .n-muetze svg { width: 70px; height: 70px; }
+.n-kochwort small { display: block; margin-bottom: 8px; }
+.n-kochwort p { margin: 0; font: italic 400 21px/1.55 var(--lese); color: var(--tinte); }
+.n-zwei { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 52px; align-items: start; }
+.n-rz-seite { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; display: grid; gap: 16px; padding-bottom: 4px; }
+.n-zutaten, .n-brauchst { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 22px 22px 14px; box-shadow: var(--schatten); }
+.n-zutaten h2, .n-brauchst h2 { font: 600 27px/1.1 var(--titel); margin: 0; }
+.n-brauchst h2 { font-size: 20px; }
+.n-brauchst { padding-bottom: 20px; }
+.zgruppe h3 { font: 600 12.500px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 16px 0 4px; }
+.zut { border-bottom: 1px solid var(--linie); padding: 9px 0; min-height: 44px; }
+.zut .menge { text-align: left; }
+.portionen { background: transparent; border: 1px solid var(--linie); }
+.portionen button { background: var(--grund-2); box-shadow: none; width: 38px; height: 38px; color: var(--tinte); }
+.ek-wahl.an { background: var(--tinte); color: var(--grund); }
+.ausruestung span { background: var(--grund); border-color: var(--linie); border-radius: 999px; }
+.n-abschnitt-kopf { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; border-bottom: 1px solid var(--linie); padding-bottom: 12px; margin-bottom: 4px; }
+.n-abschnitt-kopf h2 { font: 600 34px/1.1 var(--titel); margin: 0; }
+.n-abschnitt-kopf span { color: var(--tinte-3); font-size: 15px; }
+.n-schritte { list-style: none; margin: 0; padding: 0; }
+.n-schritt { padding: 28px 0 28px; border-bottom: 1px solid var(--linie); scroll-margin-top: 84px; }
+.n-schritt-t { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.n-schritt-nr { font: 400 52px/0.9 var(--titel); color: var(--akz); min-width: 46px; }
+.n-schritt-t h3 { font: 600 28px/1.15 var(--titel); margin: 0; flex: 1; }
+.n-akt { color: var(--tinte-3); flex: none; }
+.n-akt svg { width: 34px; height: 34px; display: block; }
+.n-schritt-foto { aspect-ratio: 16 / 9; border-radius: var(--r-bild); overflow: hidden; margin: 4px 0 18px; box-shadow: var(--schatten); background: var(--grund-2); }
+.lesetext { font: 400 18.500px/1.7 var(--lese); color: var(--tinte); max-width: none; }
+.n-schritt .lesetext { margin: 0 0 16px; }
+.n-zeichnung { margin: 0 0 16px; border: 1px solid var(--linie); border-radius: var(--r); background: var(--karte); padding: 12px 18px 10px; color: var(--tinte); }
+.n-zeichnung figcaption { font: 600 12.500px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.n-zeichnung svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
+.n-neben { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+.n-neben.eins { grid-template-columns: 1fr; }
+.n-kasten { border-radius: 0 var(--r) var(--r) 0; padding: 14px 18px; font-size: 16px; line-height: 1.5; margin: 0; }
+.n-kasten + .n-neben, .n-schritt > .n-kasten { margin-bottom: 14px; }
+.n-kasten b.k { display: flex; align-items: center; gap: 8px; font: 600 12.500px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 7px; }
+.n-kasten b.k svg { width: 18px; height: 18px; }
+.n-kasten.tipp { background: var(--gold-hell); border-left: 3px solid var(--gold); max-width: none; }
+.n-kasten.tipp b.k { color: var(--gold); }
+.n-kasten.merk { background: var(--gut-hell); border-left: 3px solid var(--gut); }
+.n-kasten.merk b.k { color: var(--gut); }
+.n-kasten.oa-tipp { background: var(--gut-hell); border-left: 3px solid var(--gut); }
+.n-kasten.oa-tipp b.k { color: var(--gut); }
+.n-schritt .timer-knopf { margin-top: 16px; min-height: 44px; border-color: var(--linie); color: var(--tinte); }
+.n-schief, .n-profi, .n-herkunft, .n-dazu, .n-quellen { margin-top: 44px; }
+.n-schief-gitter { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.n-schief-k { background: var(--karte); border: 1px solid var(--linie); border-radius: var(--r); padding: 18px 20px; box-shadow: var(--schatten); }
+.n-schief-k h3 { font: 600 20px/1.25 var(--titel); margin: 0 0 8px; }
+.n-schief-k p { margin: 0 0 6px; font-size: 15.500px; line-height: 1.5; color: var(--tinte-2); }
+.n-schief-k p b { color: var(--tinte); font-weight: 600; }
+.n-schief-k p.r b { color: var(--gut); }
+.n-profi ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: p; columns: 2; column-gap: 40px; }
+.n-profi li { counter-increment: p; break-inside: avoid; display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; padding: 10px 0; font: 400 16.500px/1.55 var(--lese); color: var(--tinte-2); border-top: 1px solid var(--linie); }
+.n-profi li::before { content: counter(p); font: 400 28px/1 var(--titel); color: var(--gold); }
+.n-herkunft .lesetext { margin: 16px 0 0; color: var(--tinte-2); }
+.koch-eintrag { background: var(--grund-2); }
+.n-dazu { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.n-dazu h2, .n-quellen h2 { font: 600 24px/1.15 var(--titel); margin: 0; }
+.n-quellen .aufzaehlung { font-family: var(--ui); font-size: 14.500px; }
+.n-ki-hinweis { margin: 34px 0 0; font-size: 13.500px; color: var(--tinte-3); }
+
+/* ---------- Kochmodus ---------- */
+.km-bild { background: var(--karte); }
+.km-bild.km-foto { aspect-ratio: 4 / 3; }
+.km-bild.km-zeichen { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--gold); border: 1px solid var(--linie); box-shadow: none; }
+.km-bild.km-zeichen svg { width: 42%; height: auto; }
+.km-bild.km-zeichnung { box-shadow: none; background: transparent; }
+.km-bild.km-zeichnung .n-zeichnung { margin: 0; }
+.km-schritt h2 { font-family: var(--titel); }
+.km-schritt .n-kasten { font-size: 18px; margin-top: 12px; }
+.km-schritt .n-zeichnung { margin-top: 14px; }
+.km-zahl { color: var(--gold); font-family: var(--ui); letter-spacing: .12em; text-transform: uppercase; font-size: 14px; }
+.km-fuss .weiter { background: var(--akz-knopf); color: var(--knopf-t); border-color: var(--akz-knopf); }
+
+/* ================= Tablet ================= */
+@media (max-width: 1180px) {
+  main { padding: 18px 24px 90px; }
+  .kopf-innen { padding: 8px 24px; gap: 14px; }
+  .n-buehne { gap: 36px; }
+  .n-titel { font-size: 60px; }
+  .n-regal { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .n-meister-reihe { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .n-karten { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .n-auf-text { padding: 30px 30px 26px; }
+  .n-auf-text h1 { font-size: 48px; }
+  .n-rz-kopf { gap: 32px; }
+  .n-rz-titel h1 { font-size: 44px; }
+  .n-fakten { grid-template-columns: repeat(2, auto); }
+  .n-fakten div:nth-child(2) { border-right: 0; }
+  .n-fakten div:nth-child(-n+2) { border-bottom: 1px solid var(--linie); }
+  .n-zwei { grid-template-columns: 320px minmax(0, 1fr); gap: 32px; }
+  .n-profi ol { columns: 1; }
+}
+/* ================= Handy und schmales Tablet ================= */
+@media (max-width: 780px) {
+  main, body.ist-start main { padding: 12px 16px 90px; }
+  .kopf-innen { padding: 6px 16px; gap: 10px; }
+  .wm { font-size: 20px; }
+  .tw-logo img { height: 24px; }
+  .n-buehne { grid-template-columns: 1fr; gap: 26px; padding: 14px 0 20px; }
+  .n-titel { font-size: 50px; }
+  .n-lead { font-size: 18px; margin: 16px 0 20px; }
+  .n-heute-karte { left: 10px; bottom: 14px; }
+  .n-kont-kopf h2 { font-size: 28px; }
+  .n-kont-kopf > span { margin-left: 0; width: 100%; }
+  .n-regal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .nb-t b { font-size: 21px; }
+  .n-meister-reihe { grid-template-columns: 1fr; gap: 10px; }
+  .n-aufschlag { grid-template-columns: 1fr; }
+  .n-auf-bild { min-height: 0; aspect-ratio: 4 / 3; }
+  .n-auf-text { padding: 22px 18px 20px; }
+  .n-auf-text h1 { font-size: 40px; }
+  .n-inhalt { columns: 1; }
+  .n-kap-nr { font-size: 42px; }
+  .n-kap-kopf h2 { font-size: 26px; }
+  .n-kap-zahl { margin-left: 0; width: 100%; }
+  .n-karten { grid-template-columns: 1fr; gap: 14px; }
+  .n-rk { flex-direction: row; }
+  .n-rk-bild { width: 38%; aspect-ratio: auto; min-height: 112px; flex: none; }
+  .n-rk-kurz { display: none; }
+  .n-rk-t b { font-size: 18px; }
+  .n-rz-kopf { grid-template-columns: 1fr; gap: 16px; padding: 0 0 20px; }
+  .n-rz-titel h1 { font-size: 36px; }
+  .n-rz-titel .kurz { font-size: 17.500px; }
+  .n-fakten { grid-template-columns: 1fr 1fr; justify-content: stretch; }
+  .n-fakten div { margin-right: 0; padding-right: 10px; }
+  .n-fakten div:nth-child(2n) { border-right: 0; padding-left: 14px; }
+  .n-fakten div:nth-child(-n+2) { border-bottom: 1px solid var(--linie); }
+  .n-rz-knoepfe .n-kn { flex: 1 1 46%; }
+  .n-rz-knoepfe .n-kn.haupt { flex-basis: 100%; min-height: 54px; }
+  .n-kochwort { grid-template-columns: 1fr; padding: 18px; gap: 8px; }
+  .n-kochwort .n-muetze, .n-kochwort .n-muetze svg { width: 46px; height: 46px; }
+  .n-kochwort p { font-size: 18px; }
+  .n-zwei { grid-template-columns: 1fr; gap: 26px; }
+  .n-rz-seite { position: static; max-height: none; overflow: visible; }
+  .n-abschnitt-kopf h2 { font-size: 28px; }
+  .n-schritt-nr { font-size: 42px; min-width: 34px; }
+  .n-schritt-t h3 { font-size: 23px; }
+  .n-schritt-foto { aspect-ratio: 4 / 3; }
+  .lesetext { font-size: 17.500px; }
+  .n-neben, .n-schief-gitter, .n-dazu { grid-template-columns: 1fr; }
+  .n-dazu { gap: 26px; }
+}
+/* Druck: immer hell auf Weiß, egal welche Ansicht gewählt ist */
+@media print {
+  html, html[data-farbe="hell"] {
+    --grund: #fff; --grund-2: #f3efe7; --karte: #fff; --kachel-2: #f6f2ea; --tinte: #000; --tinte-2: #333; --tinte-3: #555;
+    --akz: #b82020; --akz-knopf: #b82020; --akz-hell: #f6e2dc; --gold: #7a5417; --gold-hell: #f7f1e4; --gut: #44552d; --gut-hell: #eef1e4; --linie: #cfc6b5;
+    --schatten: none; --z-flaeche: #f7f1e4; --z-akz: #b82020; --z-gut: #44552d; --z-speck: #e9b9a6; --z-gurke: #b9c98a; --z-grau: #cfc8bb; --z-sauce: #9a5a3a; --z-braun: #7a4a22;
+  }
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  .kopf, .nav, .rg-knopf, .n-rz-knoepfe, .n-fundstelle, .n-akt { display: none !important; }
+  main { padding: 0 !important; max-width: none; }
+  .n-rz-kopf { grid-template-columns: 240px 1fr; gap: 20px; padding-bottom: 14px; }
+  .n-rz-bild { box-shadow: none; }
+  .n-rz-titel h1 { font-size: 30pt; }
+  .n-zwei { grid-template-columns: 1fr; gap: 14px; }
+  .n-rz-seite { position: static; max-height: none; overflow: visible; }
+  .n-zutaten, .n-brauchst, .n-kochwort, .n-schief-k { box-shadow: none; }
+  .n-schritt { break-inside: avoid; padding: 12px 0; }
+  .n-schritt-foto { box-shadow: none; max-width: 60%; }
+  .lesetext { font-size: 11pt; }
+  .n-zeichnung svg { max-width: 380px; }
+}
+
+/* ================= Übrige Seiten im neuen Ton (Listen, Heute, Baukasten, Köche, Einkauf, Fenster) ================= */
+.kachel, .band-text, .filter, .zeile, .leer-hinweis, .karte-klein, .heute-idee { border-radius: var(--r); }
+.band-text h1, .koch-kopf h1 { font-family: var(--titel) !important; }
+.kont-name, .heute h1, .heute h2, .heute-idee h2, .ib-kopf h2, .infobox h3, .menue-kopf h2, .gang-name, h2.zwischen, .abteilung, .koch-gang, .rg-kopf b, .heute-schild small, .heute-schild b, .bk-nr, .ivz-land {
+  text-transform: none; letter-spacing: 0; font-family: var(--titel); }
+.infobox h3, .heute-schild small, .abteilung, .koch-gang { font: 600 13px/1.3 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.knopf { border-radius: var(--r); background: var(--karte); border-color: var(--linie); color: var(--tinte); }
+.knopf.haupt { background: var(--akz-knopf); border-color: var(--akz-knopf); color: var(--knopf-t); }
+.knopf-o, .knopf-b, .knopf-g, .knopf-r, .knopf-n, .knopf-spezial {
+  font: 600 16px/1.15 var(--ui); letter-spacing: 0; text-transform: none; border-radius: var(--r); min-height: 46px; box-shadow: none;
+  background: var(--karte); border: 1px solid var(--linie); color: var(--tinte); }
+.knopf-o, .knopf-spezial { background: var(--akz-knopf); border-color: var(--akz-knopf); color: var(--knopf-t); }
+.knopf-o:hover, .knopf-b:hover, .knopf-g:hover, .knopf-r:hover, .knopf-n:hover, .knopf-spezial:hover { filter: none; border-color: var(--tinte-3); color: var(--tinte); }
+.knopf-o:hover, .knopf-spezial:hover { color: var(--knopf-t); filter: brightness(1.07); }
+.heute { background: var(--karte); border-radius: var(--r); box-shadow: var(--schatten); padding: 36px 44px; }
+.heute h1, .heute h2 { color: var(--tinte); font: 600 50px/1.05 var(--titel); }
+.heute p { color: var(--tinte-2); font-family: var(--lese); }
+.heute-karte { border-radius: var(--r-bild); box-shadow: var(--schatten); aspect-ratio: 4 / 3; }
+.heute-karte .bild { display: block; width: 100%; height: 100%; }
+.heute-schild { background: var(--karte); border: 1px solid var(--linie); color: var(--tinte); border-radius: var(--r); box-shadow: var(--schatten); }
+.heute-schild b { font: 600 22px/1.15 var(--titel); }
+.heute-idee h2 { color: var(--tinte); font: 600 24px/1.15 var(--titel); }
+.heute-liste .karte-klein { background: var(--grund); }
+.karte-klein .bild { width: 88px; height: 66px; border-radius: 3px; overflow: hidden; display: block; }
+.zeile .bild { border-radius: var(--r-bild); }
+.zeile h3, .karte-klein b { font-family: var(--titel); }
+.infobox { border-radius: var(--r); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.infobox::backdrop { background: rgba(5,10,16,.6); }
+.koch-kopf { grid-template-columns: 120px minmax(0, 1fr); align-items: center; }
+.n-muetze.gross { width: 110px; height: 110px; }
+.n-muetze.gross svg { width: 66px; height: 66px; }
+.rg-knopf { background: var(--karte); border-color: var(--linie); color: var(--tinte-2); }
+.km-kopf, .km-fuss { background: var(--karte); }
+.kochmodus { background: var(--grund); }
+.timerleiste .timer, .timer { border-radius: var(--r); }
+
+/* ---------- Handy: Kopf in zwei Zeilen, Navigation unten ---------- */
+@media (max-width: 780px) {
+  .kopf-innen { flex-wrap: wrap; gap: 6px 10px; padding: 8px 16px; }
+  .marke { margin-right: auto; }
+  .kopf-farbe { width: 40px; height: 40px; order: 2; }
+  .tw-logo.im-kopf { order: 3; }
+  .suche-feld { order: 4; flex: 1 1 60%; max-width: none; }
+  .suche-feld input { height: 44px; }
+  .kopf .kb-version { order: 5; position: static; background: transparent; font-size: 12px; padding: 3px 9px; }
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; background: var(--karte); border-top: 1px solid var(--linie); display: flex; justify-content: space-around; gap: 0; padding: 4px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .nav a { flex: 1; flex-direction: column; gap: 2px; margin: 0; padding: 6px 2px 4px; border-bottom: 0; border-top: 2px solid transparent; min-height: 52px; justify-content: center; position: relative; }
+  .nav a .txt { display: block; font-size: 11.500px; font-weight: 600; }
+  .nav a.aktiv { border-bottom-color: transparent; color: var(--akz); }
+  .nav .zahl { position: absolute; top: 2px; left: 54%; }
+  main, body.ist-start main { padding-bottom: 110px; }
+  .rg-knopf { bottom: 76px; }
+  .heute { padding: 22px 18px; grid-template-columns: 1fr; }
+  .heute h1, .heute h2 { font-size: 34px; }
+  .koch-kopf { grid-template-columns: 1fr; }
+  .n-muetze.gross { width: 72px; height: 72px; }
+  .n-muetze.gross svg { width: 44px; height: 44px; }
+}
+
+/* ---------- TW-Blau: Überschriften in Oswald-Großbuchstaben ---------- */
+h1, h2, .n-kont-kopf h2, .n-abschnitt-kopf h2, .n-kap-kopf h2, .n-auf-text h1, .n-rz-titel h1, .n-schritt-t h3, .nb-t b, .n-rk-t b, .n-koch b, .n-heute-karte b, .n-einstieg b,
+.n-schief-k h3, .n-zutaten h2, .n-brauchst h2, .n-dazu h2, .n-quellen h2, .heute-schild b, .heute-idee h2, .zeile h3, .karte-klein b, .band-text h1, .koch-kopf h1, .km-schritt h2, .ib-kopf h2, .menue-kopf h2 {
+  text-transform: var(--kappe); letter-spacing: var(--titel-ls); }
+.zeile h3 .orig { text-transform: none; letter-spacing: 0; }
+.n-fakten b { font-family: var(--titel); letter-spacing: .01em; }
+.n-kochwort p { font-style: italic; }
+.n-profi li, .lesetext, .n-intro, .n-lead, .n-rz-titel .kurz { font-family: var(--lese); }
+.heute h1, .heute h2 { text-transform: var(--kappe); letter-spacing: var(--titel-ls); }

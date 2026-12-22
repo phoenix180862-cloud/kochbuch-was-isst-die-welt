@@ -114,8 +114,17 @@ for (const [, d] of daten) {
     const q = r.quellen || [];
     n.quellen = q.filter(x => { const raus = IRGEND.test((x.titel || '') + ' ' + (x.url || '')) || [...nachnamen].some(t => (x.url || '').toLowerCase().includes(t.toLowerCase())); if (raus) stat.quellen++; return !raus; });
     if (typeof n.region === 'string' && IRGEND.test(n.region)) n.region = n.region.replace(KLAMMER, '').trim();
-    for (const f of ['kurz', 'hintergrund', 'getraenk']) if (typeof n[f] === 'string') n[f] = text(n[f]);
-    for (const f of ['schritte', 'profitipps', 'varianten', 'beilagen', 'zutaten']) if (n[f]) n[f] = tief(n[f]);
+    for (const f of ['kurz', 'hintergrund', 'getraenk', 'kochwort']) if (typeof n[f] === 'string') n[f] = text(n[f]);
+    for (const f of ['schritte', 'profitipps', 'varianten', 'beilagen', 'zutaten', 'fehler']) if (n[f]) n[f] = tief(n[f]);
+    /* Mehrdeutige Nachnamen (Keller, Stone …) gelten in den Rezepten DIESES Kochs als Name: dort wird aus „Keller gart …“
+       „Der Profi gart …“. In allen anderen Rezepten bleibt das Wort stehen (der Keller im Haus). Ergänzt 22.12.2026. */
+    const eigene = [...new Set((r.koeche || []).map(k => String(k.name || '').split(' ').pop()).filter(t => t.length >= 4 && MEHRDEUTIG.has(t)))];
+    if (eigene.length) {
+      const re = new RegExp(`(^|[.!?:…]\\s+|[„(]\\s*)?(?<![\\p{L}])(?:${eigene.map(esc).join('|')})(s|’s|'s)?(?![\\p{L}-])`, 'gu');
+      const neu = t => t.replace(re, (m, vor, gen) => (vor || '') + (vor !== undefined || t.startsWith(m) ? (gen ? 'Des Profis' : 'Der Profi') : (gen ? 'des Profis' : 'der Profi')));
+      const lauf = o => typeof o === 'string' ? neu(o) : Array.isArray(o) ? o.map(lauf) : (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, lauf(v)])) : o);
+      for (const f of ['kurz', 'hintergrund', 'getraenk', 'kochwort', 'schritte', 'profitipps', 'varianten', 'beilagen', 'fehler']) if (n[f]) { const vorher2 = JSON.stringify(n[f]); n[f] = lauf(n[f]); if (JSON.stringify(n[f]) !== vorher2) stat.eigene = (stat.eigene || 0) + 1; }
+    }
     if (n.schlagworte) n.schlagworte = n.schlagworte.filter(t => !IRGEND.test(t) && t !== 'im Stil von');
     if (!n.kurz) n.kurz = r.kurz && !IRGEND.test(r.kurz) ? r.kurz : n.name;
     if (!n.hintergrund) n.hintergrund = n.kurz;

@@ -44,7 +44,12 @@
     wuerfel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>',
     haus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
     glas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10l-1 7a4 4 0 0 1-8 0ZM12 14v6M8 21h8"/><path d="M3 3l18 18"/></svg>',
-    buch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5M8 7h7"/></svg>'
+    buch: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 19V5M8 7h7"/></svg>',
+    sonne: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>',
+    mond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg>',
+    auge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    kniff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.700.700 1 1.500 1 2.500h6c0-1 .300-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>',
+    muetze: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M20 40c-8-1-12-7-12-13 0-7 6-12 13-11 2-6 7-9 11-9s9 3 11 9c7-1 13 4 13 11 0 6-4 12-12 13v12H20z"/><path d="M20 46h24M27 40v-8M37 40v-8"/></svg>'
   };
 
   /* ---------- Daten laden ---------- */
@@ -134,7 +139,17 @@
   document.documentElement.classList.toggle('oeffentlich', !PRIVAT);
   /* Impressum und Datenschutz der Firmen-Webseite – Adressen hier eintragen, dann erscheinen die Links unten auf der Startseite */
   const RECHTLICHES = { impressum: 'https://www.thomas-willwacher.de/impressum.html', datenschutz: 'https://www.thomas-willwacher.de/datenschutz.html' };
-  const TITEL_HTML = '<span class="q">„</span>Was i<span class="s2">s</span>st die Welt?<span class="q">“</span>';
+  const TITEL_HTML = 'Was <i>isst</i> die Welt?';
+  /* Original-Logo (Regel 07.11.2026): auf hellem Grund die Fassung mit dunkler Platte, auf dunklem Grund die durchsichtige */
+  const twLogo = kl => `<span class="tw-logo ${kl || ''}"><img class="nur-hell" src="bilder/tw-logo-original-dunkel.png" alt="Thomas Willwacher Fliesenlegermeister e.K."><img class="nur-dunkel" src="bilder/tw-logo-original.png" alt="Thomas Willwacher Fliesenlegermeister e.K."></span>`;
+  /* TW-Blau (dunkel) ist der Grundton, hell wird nur auf eigene Wahl gezeigt und je Gerät gemerkt */
+  const farbe = {
+    wahl() { return speicher.hol('farbe', ''); },
+    ist() { return farbe.wahl() === 'hell' ? 'hell' : 'dunkel'; },
+    setze() { const f = farbe.ist(); document.documentElement.dataset.farbe = f; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = f === 'dunkel' ? '#0f1923' : '#eef1f5'; $$('[data-farbwahl]').forEach(b => { b.innerHTML = (f === 'dunkel' ? I.sonne : I.mond) + `<span class="txt">${f === 'dunkel' ? 'Hell' : 'Dunkel'}</span>`; b.setAttribute('aria-label', f === 'dunkel' ? 'Helle Ansicht einschalten' : 'Dunkle Ansicht einschalten'); }); },
+    um() { speicher.setz('farbe', farbe.ist() === 'dunkel' ? 'hell' : 'dunkel'); farbe.setze(); }
+  };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-farbwahl]'); if (b) { e.preventDefault(); farbe.um(); } });
   function logo(klein) {
     return `<div class="logo-container${klein ? ' logo-klein' : ''}" aria-label="Thomas Willwacher">
       <div class="logo-thomas-row"><span class="logo-thomas-text">Thomas</span></div>
@@ -187,16 +202,24 @@
     const top = KB.INDEX.find(r => r.k === b.id);
     return top ? { id: top.id, name: top.n, bild: top.bi, farben: top.fa } : { id: b.id, name: b.kurz, bild: 'teller' };
   }
+  /* Einband: Foto des bekanntesten Gerichts mit Foto, sonst das Fliesenmuster der Küche. Auf einer Seite kommt kein Foto zweimal vor. */
+  const SONDER_MUSTER = { suppen: 'raute', backbuch: 'victoria', desserts: 'majolika', fruehstueck: 'gitter', abendbrot: 'nordisch', schnell: 'zellige', grill: 'girih', streetfood: 'talavera', fest: 'arabeske', gemuese: 'azulejo', vorspeisen: 'sevilla', beilagen: 'delft' };
+  let einbandBenutzt = new Set();
+  function buchFoto(b) {
+    const l = rezepteIm(b).filter(r => KB.hatFoto(r.id) && !einbandBenutzt.has(r.id)).sort((x, y) => y.b - x.b);
+    const f = l.find(r => ['hauptgericht', 'kuchen', 'dessert', 'suppe', 'eintopf'].includes(r.g)) || l[0] || null;
+    if (f) einbandBenutzt.add(f.id);
+    return f;
+  }
+  function einbandBild(b) {
+    const f = buchFoto(b);
+    return { foto: !!f, html: f ? `<img class="foto" src="${KB.fotoUrl(f.id)}" alt="" loading="lazy" decoding="async">` : KB.kachelbild(b.muster || SONDER_MUSTER[b.id], b.f || (b.cb && b.cb.farben), 'buch-' + b.id, b.sonder ? null : b.bg) };
+  }
   function buchHTML(b) {
-    const fit = titelFit(b.kurz);
-    const n = rezepteIm(b).length;
-    return `<a class="buch" href="${buchLink(b)}" style="background:${b.bg}" aria-label="${esc(b.kurz)} – ${n} Rezepte">
-      <span class="b-reihe" style="color:${b.ak}">„Was isst die Welt?“</span>
-      <span class="b-titel" style="font-size:${fit.gr}px">${fit.zeilen.map(esc).join('\n')}</span>
-      <span class="b-strich" style="background:${b.ak}"></span>
-      <span class="b-bild">${KB.titelbild(buchBildRezept(b), b.bg)}</span>
-      <span class="b-unter">${esc(b.unter)}</span>
-      <span class="b-marke"><i></i>wiLLwacher</span></a>`;
+    const n = rezepteIm(b).length, e = einbandBild(b), g = b.sonder ? null : KB.GRUPPEN.find(x => x.id === b.gruppe);
+    return `<a class="n-band${e.foto ? ' mit-foto' : ''}" href="${buchLink(b)}" aria-label="${esc(b.kurz)} – ${n} Rezepte">
+      <span class="nb-bild">${e.html}</span><span class="nb-zahl">${n} Rezepte</span>
+      <span class="nb-t"><small>${b.sonder ? 'Sonderband' : esc(g ? g.name : '')}</small><b>${esc(b.kurz)}</b><span>${esc(b.unter)}</span></span></a>`;
   }
   const kochImg = (k, h, extra = '') => `<img class="koch-bild" src="bilder/koch-${k}.svg" alt="${esc(KB.KOCHBILD[k].alt)}" loading="lazy" style="height:${h}px;width:${Math.round(h * KB.KOCHBILD[k].v)}px${extra}">`;
 
@@ -271,28 +294,14 @@
   const fundstelleText = r => { const f = fundstelle(r); return f ? `Buch ${f.buch.kurz} · ${f.kapitel} · S. ${f.seite}` : ''; };
 
   /* ---------- Startseite: Bücherregal ---------- */
-  function regalReiheHTML(ids, koch, h) {
-    if (koch && KB.KOCHBILD[koch].kletter) {
-      /* Kletter-Koch: hängt an der Kante des letzten Buchs, Klicks gehen durch ihn hindurch aufs Buch */
-      const vorne = ids.slice(0, -1).map(id => buchHTML(buchVon(id))).join('');
-      const letzt = `<div class="kletter-platz">${buchHTML(buchVon(ids[ids.length - 1]))}<img class="kletterer" src="bilder/koch-${koch}.svg" alt="${esc(KB.KOCHBILD[koch].alt)}" loading="lazy"></div>`;
-      return `<div class="reihe mit-kletterer"><div class="regal">${vorne}${letzt}</div><div class="brett"></div></div>`;
-    }
-    return `<div class="reihe"><div class="regal">${ids.map(id => buchHTML(buchVon(id))).join('')}${koch ? kochImg(koch, h, ';margin-left:auto' + (KB.KOCHBILD[koch].rand ? `;margin-right:${KB.KOCHBILD[koch].rand}px` : '')) : ''}</div><div class="brett"></div></div>`;
-  }
-  function kontinentHTML(id, name, satz, kurzsatz, glanz, reihen, alleIds) {
-    const bu = BUEHNEN[id] || {};
-    const breit = reihen.map((r, i) => r + (bu[i] ? buehneHTML(bu[i]) : '')).join('');
-    const schmal = Object.keys(bu).map(i => buehneHTML(bu[i])).join('');
-    return `<section class="kont" style="--glanz:${glanz}" aria-labelledby="k-${id}">
-      <div class="kont-kopf"><h2 id="k-${id}" class="kont-name">${esc(name)}</h2><span class="kont-satz breit">${esc(satz)}</span><span class="kont-satz schmal">${esc(kurzsatz)}</span></div>
-      <div class="reihen-breit">${breit}</div>
-      <div class="reihe-schmal"><div class="leiste">${alleIds.map(i => buchHTML(buchVon(i))).join('')}</div><div class="brett"></div>${alleIds.length > 2 ? `<div class="wisch-hinweis" aria-hidden="true">‹ wischen – ${alleIds.length} Bücher ›</div>` : ''}
-        <div class="koeche-schmal">${(KB.KOECHE_HANDY[id] || []).map((k, i) => kochImg(k, 165, ';align-self:' + (i % 2 ? 'flex-start' : 'flex-end'))).join('')}</div>${schmal}</div>
-    </section>`;
+  function kontinentHTML(id, name, satz, ids) {
+    return `<section class="n-kont" aria-labelledby="k-${id}">
+      <div class="n-kont-kopf"><h2 id="k-${id}">${esc(name)}</h2><p>${esc(satz)}</p><span>${ids.length} Bücher</span></div>
+      <div class="n-regal">${ids.map(i => buchHTML(buchVon(i))).join('')}</div></section>`;
   }
   function tagesgericht() {
-    const pool = KB.INDEX.filter(r => r.g === 'hauptgericht' && r.b >= 70);
+    const alle = KB.INDEX.filter(r => r.g === 'hauptgericht' && r.b >= 70), mitFoto = alle.filter(r => KB.hatFoto(r.id));
+    const pool = mitFoto.length >= 3 ? mitFoto : alle;
     const tag = Math.floor(Date.now() / 864e5);
     return pool.length ? pool[(tag * 7919) % pool.length] : KB.INDEX[0];
   }
@@ -352,28 +361,22 @@
       oeff: 'Grill, Meeresfrüchte und frische Küche – vom Hummer vom Grill bis zum Lammrack mit Chimichurri.' } }
   };
   const anzahlRez = id => (KB.KOCH[id] && KB.KOCH[id]._rez.length) || 0;
-  function sternKoch(id, lage = '') {
-    const st = stern2(id), n = anzahlRez(id);
+  /* Meisterköche: Medaillon mit Kochmütze statt der früheren Figuren (Optik 2.0) – jeder ist ein Knopf zu seinen Spezialrezepten */
+  function sternKoch(id) {
+    const st = stern2(id), n = anzahlRez(id), k = KB.KOCH[id];
     if (!st) return '';
-    return `<a class="legende ${lage}" href="#/koch/${id}" aria-label="${esc(st.alt)} – ${n ? n + ' Spezialrezepte öffnen' : 'Rezepte folgen'}">
-      <img src="bilder/${st.bild}.svg" alt="${esc(st.alt)}" loading="lazy">
-      <span class="legende-knopf">${I.buch}<span>${n ? `${n} ${n === 1 ? 'Rezept' : 'Rezepte'}` : 'Rezepte folgen'}</span><b aria-hidden="true">›</b></span></a>`;
-  }
-  function buehneHTML(b) {
-    const stern = '<span class="b-stern" aria-hidden="true">★</span>';
-    if (b.koeche.length === 1) {
-      const id = b.koeche[0], k = KB.KOCH[id], st = stern2(id);
-      const titel = PRIVAT ? b.titel : 'Sternekoch · ' + (st ? st.land : ''), name = PRIVAT ? (k ? k.name : '') : (st ? st.titel : '');
-      return `<div class="buehne einzel"><div class="buehne-innen">${sternKoch(id, 'solo')}
-        <div class="buehne-tafel"><div class="buehne-titel">${stern} ${esc(titel)} ${stern}</div><h3>${esc(name)}</h3><p>${esc(PRIVAT ? b.text : (b.oeff || b.text))}</p>
-        <a class="knopf-spezial" href="#/koch/${id}">${I.buch} ${anzahlRez(id)} Spezialrezepte ansehen</a></div></div><div class="brett"></div></div>`;
-    }
-    return `<div class="buehne"><div class="buehne-titel">${stern} ${esc(b.titel)} ${stern}</div>
-      <div class="buehne-reihe">${b.koeche.map(id => sternKoch(id)).join('')}</div><div class="brett"></div></div>`;
+    const name = PRIVAT ? (k ? k.name : '') : st.titel.replace(/^Der /, '');
+    const unter = PRIVAT ? String(st.alt || '').split(', ').slice(1).join(', ') : 'Sterneküche für zu Hause';
+    return `<a class="n-koch" href="#/koch/${id}" aria-label="${esc(name)} – ${n ? n + ' Spezialrezepte öffnen' : 'Rezepte folgen'}">
+      <span class="n-muetze" aria-hidden="true">${I.muetze}</span><b>${esc(name)}</b><span class="n-koch-unter">${esc(unter)}</span>
+      <span class="n-koch-zahl">${n ? `${n} ${n === 1 ? 'Rezept' : 'Rezepte'}` : 'Rezepte folgen'} ›</span></a>`;
   }
   function legendenHTML() {
-    return `<div class="legenden">${sternKoch('paul-bocuse', 'mitte')}</div>
-      <p class="legenden-hinweis"><span class="tipp-hand" aria-hidden="true">👆</span> ${PRIVAT ? 'Koch' : 'Meisterkoch'} antippen – seine Rezepte öffnen sich. Weiter unten hat jeder Kontinent seinen ${PRIVAT ? 'Star-Koch' : 'Sternekoch'}.</p>`;
+    const ids = ['paul-bocuse'];
+    Object.keys(BUEHNEN).forEach(g => Object.keys(BUEHNEN[g]).forEach(i => BUEHNEN[g][i].koeche.forEach(id => { if (!ids.includes(id)) ids.push(id); })));
+    return `<section class="n-meister" aria-labelledby="h-meister">
+      <div class="n-kont-kopf"><h2 id="h-meister">${PRIVAT ? 'Die Meisterköche' : 'Sterneküche für zu Hause'}</h2><p>${PRIVAT ? 'Antippen – ihre Spezialrezepte öffnen sich, für die Heimküche erklärt' : 'Spezialrezepte aus der Sterneküche jedes Kontinents – antippen und nachkochen'}</p></div>
+      <div class="n-meister-reihe">${ids.map(sternKoch).join('')}</div></section>`;
   }
   function fussHTML() {
     const l = [RECHTLICHES.impressum && `<a href="${RECHTLICHES.impressum}" target="_blank" rel="noopener">Impressum</a>`, RECHTLICHES.datenschutz && `<a href="${RECHTLICHES.datenschutz}" target="_blank" rel="noopener">Datenschutz</a>`].filter(Boolean);
@@ -413,40 +416,51 @@
   function seiteStart(main) {
     main.dataset.titel = '';
     document.body.classList.add('ist-start');
-    const sonderIds = KB.SONDER.map(s => s.id);
-    const sonder = kontinentHTML('sonder', 'Sonderbände', 'Quer durch alle Küchen – Suppen, Backen, Desserts, Grillen, Street Food, Feste, Gemüse und Vorspeisen', 'Suppen, Backen, Grillen, Gemüse, Vorspeisen & mehr', '243,156,18',
-      KB.REGAL.sonder.map(([ids, koch, h]) => regalReiheHTML(ids, koch, h)), sonderIds);
-    const welt = KB.GRUPPEN.map(g => kontinentHTML(g.id, g.name, g.satz, g.kurzsatz, g.glanz,
-      (KB.REGAL[g.id] || []).map(([ids, koch, h]) => regalReiheHTML(ids, koch, h)),
-      KB.KUECHEN.filter(k => k.gruppe === g.id).map(k => k.id))).join('');
+    einbandBenutzt = new Set();
+    const tg = tagesgericht(), tk = kuecheVon(tg.k);
+    einbandBenutzt.add(tg.id);
+    const sonder = kontinentHTML('sonder', 'Sonderbände', 'Quer durch alle Küchen – nach Anlass und Gang', KB.SONDER.map(s => s.id));
+    const welt = KB.GRUPPEN.map(g => kontinentHTML(g.id, g.name, g.satz, KB.KUECHEN.filter(k => k.gruppe === g.id).map(k => k.id))).join('');
+    const nFoto = KB.fotoAnzahl();
     main.innerHTML = `
-      <span class="kb-version kb-version-start" data-tw-version></span>
-${legendenHTML()}
-      <h1 class="tt tt-gross" aria-label="Was isst die Welt?">${TITEL_HTML}</h1>
-      <header class="start-kopf2">
-        <form class="start-suche" id="startsuche" role="search">
-          <label class="versteckt" for="start-q">Suchen</label>
-          <div class="feld">${I.suche}<input id="start-q" type="search" placeholder="Gericht, Zutat, Koch" autocomplete="off"></div>
-          <button class="knopf-o">Suchen</button>
-          <a class="knopf-b nur-privat" href="#/ki">${I.ki}KI-Menü</a>
-          <a class="knopf-g" href="#/baukasten">${I.liste}Menü-Baukasten</a>
-          <a class="knopf-r" id="heute-knopf" href="#/heute">${I.wuerfel}Was kochen wir heute?</a>
-        </form>
-        <div class="loeffel-rahmen"><div class="loeffel"><img src="bilder/loeffel.svg" alt="">${logo().replace('logo-container', 'logo-container lg')}</div></div>
-        <nav class="start-nav" aria-label="Werkzeuge">
-          <button class="knopf-n" id="info-auf" type="button">${I.info}Über das Buch</button>
-          <a class="knopf-n nur-privat" href="#/koeche">${I.koch}Köche</a>
-          <a class="knopf-n" href="#/favoriten">${I.herz}Favoriten<span class="zahl" id="zahl-fav2" hidden></span></a>
-          <a class="knopf-n" href="#/ohne-alkohol">${I.glas}Ohne Alkohol</a>
-          <a class="knopf-n" href="#/einkauf">${I.korb}Einkaufsliste<span class="zahl" id="zahl-einkauf2" hidden></span></a>
-        </nav>
-      </header>
+      <section class="n-buehne">
+        <div class="n-b-text">
+          <div class="n-ueber">Das Kochbuch · ${KB.KUECHEN.length} Länder · ${KB.SONDER.length} Sonderbände</div>
+          <h1 class="n-titel" aria-label="Was isst die Welt?">Was <i>isst</i><br>die Welt?</h1>
+          <p class="n-lead">${KB.INDEX.length.toLocaleString('de-DE')} Gerichte, Schritt für Schritt so erklärt, als stünde der Koch neben dir am Herd – mit Kniffen, Zeichnungen${nFoto ? ', Fotos' : ''} und dem, was zu tun ist, wenn etwas schiefgeht.</p>
+          <form class="n-suche" id="startsuche" role="search">
+            <label class="versteckt" for="start-q">Suchen</label>
+            <div class="feld">${I.suche}<input id="start-q" type="search" placeholder="${PRIVAT ? 'Gericht, Zutat, Land oder Koch' : 'Gericht, Zutat oder Land'}" autocomplete="off"></div>
+            <button class="n-kn haupt">Suchen</button>
+          </form>
+          <div class="n-schnell">
+            <a class="n-kn" id="heute-knopf" href="#/heute">${I.wuerfel}Was kochen wir heute?</a>
+            <a class="n-kn" href="#/baukasten">${I.liste}Menü-Baukasten</a>
+            <a class="n-kn nur-privat" href="#/ki">${I.ki}KI-Menü</a>
+          </div>
+          <nav class="n-werkzeuge" aria-label="Werkzeuge">
+            <a class="n-kn leicht" href="#/favoriten">${I.herz}Favoriten<span class="zahl" id="zahl-fav2" hidden></span></a>
+            <a class="n-kn leicht" href="#/einkauf">${I.korb}Einkaufsliste<span class="zahl" id="zahl-einkauf2" hidden></span></a>
+            <a class="n-kn leicht" href="#/ohne-alkohol">${I.glas}Ohne Alkohol</a>
+            <a class="n-kn leicht nur-privat" href="#/koeche">${I.koch}Köche</a>
+            <button class="n-kn leicht" id="info-auf" type="button">${I.info}Über das Buch</button>
+            <button class="n-kn leicht" type="button" data-farbwahl></button>
+          </nav>
+        </div>
+        <a class="n-heute" href="#/rezept/${tg.id}" aria-label="Heute empfohlen: ${esc(tg.n)}">
+          <span class="n-heute-bild">${KB.titelbild({ id: tg.id, name: tg.n, k: tg.k, farben: tg.fa }, tk.bg || tk.f[0])}</span>
+          <span class="n-heute-karte"><small class="n-ueber">Heute empfohlen</small><b>${esc(tg.n)}</b><span>${esc(tk.kurz)} · ${zeitText(tg.z)} · ${KB.SCHWIERIG[tg.sw]}</span></span>
+        </a>
+      </section>
+      <div class="loeffel-rahmen"><div class="loeffel"><img src="bilder/loeffel.svg" alt=""><img class="loeffel-logo" src="bilder/tw-logo-original.png" alt="Thomas Willwacher Fliesenlegermeister e.K."></div></div>
+      ${legendenHTML()}
       ${sonder}${welt}
       ${fussHTML()}`;
     $('#hinweise-auf').onclick = hinweise;
     if ($('#app-installieren')) $('#app-installieren').onclick = installieren;
     $('#startsuche').onsubmit = e => { e.preventDefault(); const q = $('#start-q').value.trim(); location.hash = q ? '#/suche/' + encodeURIComponent(q) : '#/suche/'; };
     $('#info-auf').onclick = infobox;
+    farbe.setze();
     kopfZahlen();
   }
 
@@ -476,7 +490,7 @@ ${legendenHTML()}
           </div>
         </div>
         <a class="heute-karte" href="#/rezept/${tg.id}">
-          <span class="bild">${KB.titelbild({ id: tg.id, name: tg.n, bild: tg.bi, farben: tg.fa }, tk.bg || tk.f[0])}</span>
+          <span class="bild">${KB.titelbild({ id: tg.id, name: tg.n, k: tg.k, farben: tg.fa }, tk.bg || tk.f[0])}</span>
           <span class="heute-schild"><small>Heute auf dem Herd</small><b>${esc(tg.n)}</b><span>${esc(fundstelleText(tg))}</span></span>
         </a>
       </section>
@@ -491,7 +505,7 @@ ${legendenHTML()}
     const d = document.createElement('dialog');
     d.className = 'infobox';
     d.innerHTML = `<div class="ib-kopf"><h2>Über das Buch</h2><button class="zu-rot" aria-label="Schließen">${I.zu}</button></div>
-      <p>„Was isst die Welt?“ – jedes Rezept Schritt für Schritt erklärt, mit eigener Illustration je Arbeitsschritt, Kochmodus, Sprachkochen und Menü-Baukasten${PRIVAT ? ' sowie KI-Menüplaner' : ''}.</p>
+      <p>„Was isst die Welt?“ – jedes Rezept Schritt für Schritt erklärt, mit Kniffen vom Koch, Erklär-Zeichnungen, Kochmodus, Sprachkochen und Menü-Baukasten${PRIVAT ? ' sowie KI-Menüplaner' : ''}.</p>
       <h3>Inhalt</h3>
       <div class="ib-zeile"><span>Rezepte</span><b>${KB.INDEX.length}</b></div>
       <div class="ib-zeile"><span>Länderbücher in ${KB.GRUPPEN.length} Kontinenten</span><b>${KB.KUECHEN.length}</b></div>
@@ -499,7 +513,9 @@ ${legendenHTML()}
       <h3>Sonderbände</h3>
       ${KB.SONDER.map(s => `<div class="ib-zeile"><span>${esc(s.kurz)}</span><b>${zaehl(s.test)}</b></div>`).join('')}
       <h3>Kategorien</h3>
-      <div class="ib-chips">${KB.HAUPT.map(h => `<span>${esc(h.name)} ${zaehl(r => r.h === h.id)}</span>`).join('')}</div>`;
+      <div class="ib-chips">${KB.HAUPT.map(h => `<span>${esc(h.name)} ${zaehl(r => r.h === h.id)}</span>`).join('')}</div>
+      <h3>Fotos, Schriften, Muster</h3>
+      <p>${KB.fotoAnzahl() ? `Die Fotos (bisher ${KB.fotoAnzahl()} Gerichte) sind mit KI erzeugt (Google Gemini) und zeigen, wie ein Gericht oder Handgriff aussehen soll – es sind keine Aufnahmen aus einer echten Küche. ` : ''}Zeichnungen und Fliesenmuster der Einbände sind eigene Arbeiten. Schriften: Oswald, Source Sans 3 und Literata (SIL Open Font License 1.1), lokal eingebunden.</p>`;
     document.body.appendChild(d);
     const zu = () => { d.close(); d.remove(); };
     d.querySelector('.zu-rot').onclick = zu;
@@ -510,12 +526,12 @@ ${legendenHTML()}
 
   /* ---------- Aufgeschlagenes Buch: erste Seite + Inhaltsverzeichnis ---------- */
   /* Inhaltsverzeichnis-Zeilen, bei mehreren Ländern unter kleinen Länder-Überschriften */
-  function ivzGruppen(liste) {
-    const zeile = ({ r, seite }) => `<a class="ivz" href="#/rezept/${r.id}" data-h="${r.h}"><span class="ivz-name">${esc(r.n)}</span><span class="ivz-punkte"></span><span class="ivz-zeit">${zeitText(r.z)}</span><span class="ivz-seite">${seite}</span></a>`;
-    if (!liste.length || !liste[0].land) return liste.map(zeile).join('');
+  function kartenGruppen(liste) {
+    const karte = ({ r, seite }) => rezeptKarte(r, seite);
+    if (!liste.length || !liste[0].land) return `<div class="n-karten">${liste.map(karte).join('')}</div>`;
     const gruppen = [];
     liste.forEach(e => { const g = gruppen[gruppen.length - 1]; if (g && g.land === e.land) g.e.push(e); else gruppen.push({ land: e.land, e: [e] }); });
-    return gruppen.map(g => `<div class="land-gruppe"><h4 class="ivz-land">${esc(g.land)}</h4>${g.e.map(zeile).join('')}</div>`).join('');
+    return gruppen.map(g => `<div class="land-gruppe"><h4 class="n-land">${esc(g.land)}</h4><div class="n-karten">${g.e.map(karte).join('')}</div></div>`).join('');
   }
   function seiteBuch(main, id) {
     const b = buchVon(id);
@@ -526,40 +542,38 @@ ${legendenHTML()}
     const top = alle.find(r => r.g === 'hauptgericht') || alle[0];
     const koeche = (b.sonder || !PRIVAT) ? [] : KB.KOECHE.filter(k => (k.kueche || []).includes(b.id)).sort((x, y) => y._rez.length - x._rez.length).slice(0, 6);
     const hz = {}; alle.forEach(r => hz[r.h] = (hz[r.h] || 0) + 1);
-    main.innerHTML = `<a class="zurueck no-print" href="#/">${I.pfeilL} Zum Bücherregal</a>
-      <div class="buch-offen" style="--einband:${b.bg};--akzent:${b.ak}">
-        <div class="seiten">
-          <article class="seite links">
-            <div class="seite-kopf"><span class="tt-klein">${TITEL_HTML}</span><span class="marke-klein"><i></i>wiLLwacher</span></div>
-            <h1>${esc(b.kurz)}</h1>
-            <span class="unter">${esc(b.unter)}</span><span class="strich"></span>
-            <div class="buch-bild">${KB.titelbild(buchBildRezept(b), b.bg)}</div>
-            <p class="intro">${esc(b.intro || '')}</p>
-            <p class="fakten">${s.anzahl} Rezepte in ${s.kapitel.length} Kapiteln${koeche.length ? ` · ${koeche.length} Köche` : ''}</p>
-            ${koeche.length ? `<div class="buch-koeche">${koeche.map(k => `<a href="#/koch/${k.id}"><span class="monogramm" aria-hidden="true">${monogramm(k.name)}</span>${esc(k.name)}</a>`).join('')}</div>` : ''}
-            ${top ? `<a class="einstieg" href="#/rezept/${top.id}"><small>Zum Einstieg</small><b>${esc(top.n)}</b><span>${esc(top.ku)}</span><em>Seite ${s.seite[top.id]} · ${zeitText(top.z)}</em></a>` : ''}
-            <div class="seitenzahl">1</div>
-          </article>
-          <article class="seite rechts">
-            <h2>Inhalt</h2>
-            <div class="inhalt-filter" role="group" aria-label="Kategorie">
-              <button class="chip an" data-h="">Alle <i>${alle.length}</i></button>
-              ${KB.HAUPT.filter(h => hz[h.id]).map(h => `<button class="chip" data-h="${h.id}"><span class="punkt" style="background:${h.farbe}"></span>${esc(h.name)} <i>${hz[h.id]}</i></button>`).join('')}
-            </div>
-            ${s.kapitel.map(k => `<section class="kapitel"><h3>${esc(k.name)}</h3>
-              ${ivzGruppen(k.rezepte)}
-            </section>`).join('')}
-            <a class="alle-liste no-print" href="${b.sonder ? '#/mahlzeit/' + b.id : '#/kueche/' + b.id}">Alle Rezepte als Liste mit Filtern und Sortierung ${I.pfeilR}</a>
-            <div class="seitenzahl">2</div>
-          </article>
+    einbandBenutzt = new Set();
+    const eb = einbandBild(b), g = b.sonder ? null : KB.GRUPPEN.find(x => x.id === b.gruppe);
+    main.innerHTML = `<a class="zurueck no-print" href="#/">${I.pfeilL} Alle Bücher</a>
+      <section class="n-aufschlag">
+        <div class="n-auf-bild${eb.foto ? '' : ' kachel-einband'}">${eb.html}</div>
+        <div class="n-auf-text">
+          <div class="n-ueber">${b.sonder ? 'Sonderband' : 'Länderbuch' + (g ? ' · ' + esc(g.name) : '')}</div>
+          <h1>${esc(b.kurz)}</h1>
+          <div class="n-unter">${esc(b.unter)}</div>
+          <p class="n-intro">${esc(b.intro || '')}</p>
+          ${koeche.length ? `<div class="buch-koeche">${koeche.map(k => `<a href="#/koch/${k.id}"><span class="monogramm" aria-hidden="true">${monogramm(k.name)}</span>${esc(k.name)}</a>`).join('')}</div>` : ''}
+          <div class="n-ueber n-inhalt-kopf">Inhalt · ${s.anzahl} Rezepte in ${s.kapitel.length} Kapiteln</div>
+          <ol class="n-inhalt">${s.kapitel.map((k, i) => `<li><a href="#kap-${i + 1}" data-kap="${i + 1}"><span>${esc(k.name)}</span><i>${k.rezepte.length}</i><em>${k.rezepte[0].seite}</em></a></li>`).join('')}</ol>
+          ${top ? `<a class="n-einstieg" href="#/rezept/${top.id}"><small class="n-ueber">Zum Einstieg</small><b>${esc(top.n)}</b><span>Seite ${s.seite[top.id]} · ${zeitText(top.z)}</span></a>` : ''}
         </div>
-      </div>`;
+      </section>
+      <div class="inhalt-filter n-filter" role="group" aria-label="Kategorie">
+        <button class="chip an" data-h="">Alle <i>${alle.length}</i></button>
+        ${KB.HAUPT.filter(h => hz[h.id]).map(h => `<button class="chip" data-h="${h.id}"><span class="punkt" style="background:${h.farbe}"></span>${esc(h.name)} <i>${hz[h.id]}</i></button>`).join('')}
+        <a class="alle-liste no-print" href="${b.sonder ? '#/mahlzeit/' + b.id : '#/kueche/' + b.id}">Als Liste mit Filtern und Sortierung ${I.pfeilR}</a>
+      </div>
+      ${s.kapitel.map((k, i) => `<section class="n-kapitel" id="kap-${i + 1}">
+        <div class="n-kap-kopf"><span class="n-kap-nr">${i + 1}</span><h2>${esc(k.name)}</h2><span class="n-kap-zahl">${k.rezepte.length} ${k.rezepte.length === 1 ? 'Rezept' : 'Rezepte'} · ab Seite ${k.rezepte[0].seite}</span></div>
+        ${kartenGruppen(k.rezepte)}
+      </section>`).join('')}`;
+    $$('.n-inhalt a', main).forEach(a => a.onclick = e => { e.preventDefault(); const z = $('#kap-' + a.dataset.kap, main); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     $$('.inhalt-filter .chip', main).forEach(c => c.onclick = () => {
       $$('.inhalt-filter .chip', main).forEach(x => x.classList.toggle('an', x === c));
       const h = c.dataset.h;
-      $$('.ivz', main).forEach(a => a.hidden = !!h && a.dataset.h !== h);
-      $$('.land-gruppe', main).forEach(g => g.hidden = !$$('.ivz', g).some(a => !a.hidden));
-      $$('.kapitel', main).forEach(k => k.hidden = !$$('.ivz', k).some(a => !a.hidden));
+      $$('.n-rk', main).forEach(a => a.hidden = !!h && a.dataset.h !== h);
+      $$('.land-gruppe', main).forEach(g => g.hidden = !$$('.n-rk', g).some(a => !a.hidden));
+      $$('.n-kapitel', main).forEach(k => k.hidden = !$$('.n-rk', k).some(a => !a.hidden));
     });
   }
 
@@ -852,23 +866,26 @@ ${legendenHTML()}
     document.body.innerHTML = `
       <a class="versteckt" href="#inhalt">Zum Inhalt springen</a>
       <header class="kopf"><div class="kopf-innen">
-        <a class="marke" href="#/" aria-label="Zur Startseite – Bücherregal"><span class="tt tt-kopf">${TITEL_HTML}</span>${logo(true)}</a>
+        <a class="marke" href="#/" aria-label="Zur Startseite – Bücherregal"><span class="wm">${TITEL_HTML}</span></a>
         <form class="suche-feld" role="search" id="suchform">
           ${I.suche}<label class="versteckt" for="suche">Suchen</label>
           <input id="suche" type="search" placeholder="${PRIVAT ? 'Gericht, Zutat, Land oder Koch suchen' : 'Gericht, Zutat oder Land suchen'}" autocomplete="off">
         </form>
         <nav class="nav" aria-label="Hauptnavigation">
-          <a href="#/" title="Startseite – Bücherregal" data-nav="start">${I.haus}<span class="txt">Start</span></a>
+          <a href="#/" title="Startseite – alle Bücher" data-nav="start">${I.haus}<span class="txt">Bücher</span></a>
           <a href="#/baukasten" title="Baukasten" data-nav="baukasten">${I.liste}<span class="txt">Baukasten</span></a>
           <a class="nur-privat" href="#/ki" title="KI-Menü" data-nav="ki">${I.ki}<span class="txt">KI-Menü</span></a>
           <a class="nur-privat" href="#/koeche" title="Köche" data-nav="koeche">${I.koch}<span class="txt">Köche</span></a>
           <a href="#/favoriten" title="Favoriten" data-nav="favoriten">${I.herz}<span class="txt">Favoriten</span><span class="zahl" id="zahl-fav" hidden></span></a>
           <a href="#/einkauf" title="Einkauf" data-nav="einkauf">${I.korb}<span class="txt">Einkauf</span><span class="zahl" id="zahl-einkauf" hidden></span></a>
         </nav>
+        <button class="kopf-farbe" type="button" data-farbwahl></button>
+        ${twLogo('im-kopf')}
         <span class="kb-version" data-tw-version></span>
       </div></header>
       <main id="inhalt" tabindex="-1"></main>
       <div class="timerleiste" id="timerleiste" aria-live="polite"></div>`;
+    farbe.setze();
     let warte;
     $('#suche').addEventListener('input', e => {
       clearTimeout(warte);
@@ -922,11 +939,11 @@ ${legendenHTML()}
 
   /* ---------- Rundgang: dezenter Begleiter für Besucher (z. B. über den Link auf der Firmen-Webseite) ---------- */
   const RUNDGANG = [
-    ['.legenden', 'Willkommen!', PRIVAT ? 'Das ist „Was isst die Welt?“ – das Weltkochbuch von Thomas Willwacher. Ganz oben steht Paul Bocuse, der Koch des Jahrhunderts. Tipp ihn an, dann öffnen sich seine Spezialrezepte.' : 'Das ist „Was isst die Welt?“ – das Weltkochbuch von Thomas Willwacher. Ganz oben steht der Meisterkoch Frankreichs. Tipp ihn an, dann öffnen sich seine Spezialrezepte.'],
-    ['.start-kopf2', 'Suchen & planen', (PRIVAT ? 'Hier findest du jedes Gericht nach Name, Zutat, Land oder Koch.' : 'Hier findest du jedes Gericht nach Name, Zutat oder Land.') + ' Der Menü-Baukasten stellt dir ein ganzes Menü zusammen – mit Seitenangaben und fertiger Einkaufsliste.'],
+    ['.n-heute', 'Willkommen!', 'Das ist „Was isst die Welt?“ – das Weltkochbuch von Thomas Willwacher. Jeden Tag steht hier ein anderes Gericht als Empfehlung. Ein Tipp darauf öffnet das Rezept.'],
+    ['.n-b-text', 'Suchen & planen', (PRIVAT ? 'Hier findest du jedes Gericht nach Name, Zutat, Land oder Koch.' : 'Hier findest du jedes Gericht nach Name, Zutat oder Land.') + ' Der Menü-Baukasten stellt dir ein ganzes Menü zusammen – mit Seitenangaben und fertiger Einkaufsliste.'],
     ['section[aria-labelledby="k-sonder"]', 'Die Sonderbände', 'Quer durch alle Küchen: Suppen & Eintöpfe, Backbuch, Desserts, Frühstück, Grillen, Street Food, Festtagsküche, Gemüse und Vorspeisen.'],
-    ['section[aria-labelledby="k-europa"] .leiste, section[aria-labelledby="k-europa"] .reihen-breit .reihe', 'Jedes Land ein eigenes Buch', 'Alle Länder der Welt stehen nach Kontinenten im Regal. Tipp ein Buch an – es schlägt sich auf, mit Inhaltsverzeichnis, Kapiteln und Seitenzahlen.'],
-    ['.buehne', 'Die Sterneköche jedes Kontinents', PRIVAT ? 'Bei jedem Kontinent wartet sein Star-Koch. Ein Tipp auf die Figur oder den gelben Knopf zeigt alle seine Spezialrezepte, schön nach Gängen sortiert.' : 'Bei jedem Kontinent wartet ein Sternekoch. Die Figuren sind frei erfunden. Ein Tipp auf die Figur oder den gelben Knopf zeigt seine Spezialrezepte aus der Sterneküche – für die Heimküche erklärt und nach Gängen sortiert.'],
+    ['section[aria-labelledby="k-europa"] .n-regal', 'Jedes Land ein eigenes Buch', 'Alle Länder der Welt stehen nach Kontinenten geordnet – jedes mit dem Fliesenmuster seiner Küche als Einband. Tipp ein Buch an – es schlägt sich auf, mit Inhaltsverzeichnis, Kapiteln und Seitenzahlen.'],
+    ['.n-meister', PRIVAT ? 'Die Meisterköche' : 'Sterneküche für zu Hause', PRIVAT ? 'Von Paul Bocuse bis Jiro Ono: Ein Tipp auf einen Koch zeigt alle seine Spezialrezepte, schön nach Gängen sortiert.' : 'Spezialrezepte aus der Sterneküche jedes Kontinents – für die Heimküche erklärt und nach Gängen sortiert.'],
     ['#heute-knopf', 'Was kochen wir heute?', 'Keine Idee? Hier gibt es jeden Tag neue Vorschläge – schnell, leicht, deftig oder einmal um die Welt. Jedes Rezept erklärt dir jeden Handgriff, mit Kochmodus, Zeitmessern und auf Wunsch sogar mit Sprachsteuerung. Guten Appetit!'],
   ];
   const sichtbar = sel => $$(sel).find(e => e.offsetParent !== null && e.getBoundingClientRect().height > 0);
@@ -964,9 +981,16 @@ ${legendenHTML()}
     }, 2500);
   }
 
+  /* Rezeptkarte mit Foto oder Kachel – für Buchkapitel */
+  function rezeptKarte(r, seite, land) {
+    return `<a class="n-rk" href="#/rezept/${r.id}" data-h="${r.h}">
+      <span class="n-rk-bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa })}${seite ? `<span class="n-rk-seite">S. ${seite}</span>` : ''}</span>
+      <span class="n-rk-t"><b>${esc(r.n)}</b><span class="n-rk-kurz">${esc(r.ku)}</span>
+        <span class="n-rk-meta"><span>${I.uhr}${zeitText(r.z)}</span><span class="n-punkte" title="${KB.SCHWIERIG[r.sw]}">${[1, 2, 3].map(i => `<i class="${i <= r.sw ? 'an' : ''}"></i>`).join('')}${KB.SCHWIERIG[r.sw]}</span>${land ? `<span>${esc(land)}</span>` : ''}</span></span></a>`;
+  }
   function karteKlein(r) {
     const k = kuecheVon(r.k);
-    return `<a class="karte-klein" href="#/rezept/${r.id}"><span class="bild">${KB.titelbild({ id: r.id, name: r.n, bild: r.bi, farben: r.fa }, k.f[0])}</span>
+    return `<a class="karte-klein" href="#/rezept/${r.id}"><span class="bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, k.f[0])}</span>
       <span><b>${esc(r.n)}</b><span>${esc(k.kurz)} · ${zeitText(r.z)}</span></span></a>`;
   }
 
@@ -1067,7 +1091,7 @@ ${legendenHTML()}
     const sorte = r.fs ? KB.FLEISCH[r.fs] : (r.fi ? KB.FISCH[r.fi] : '');
     return `<a class="zeile" href="#/rezept/${r.id}">
       <span class="rang" aria-hidden="true">${rang || ''}</span>
-      <span class="bild">${KB.titelbild({ id: r.id, name: r.n, bild: r.bi, farben: r.fa }, k.f[0])}</span>
+      <span class="bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, k.f[0])}</span>
       <span>
         <h3>${esc(r.n)}${r.o && r.o !== r.n ? ` <span class="orig">${esc(r.o)}</span>` : ''}</h3>
         <span class="kurz">${esc(r.ku)}</span>
@@ -1108,68 +1132,84 @@ ${legendenHTML()}
         ${kc.quelle ? `<a class="quellen" href="${esc(kc.quelle)}" target="_blank" rel="noopener">Quelle ansehen</a>` : ''}</div></div>`;
     }).join('');
 
+    const fs = IDX[id] ? fundstelle(IDX[id]) : null;
+    const nFotos = (KB.FOTOS[id] && (KB.FOTOS[id].s || []).length) || 0, nZeich = r.schritte.filter(x => x.technik && KB.zeichnung(x.technik)).length;
+    const landName = LAENDER_IN[r.kueche] ? landVon({ k: r.kueche, r: r.region }).name : '';
+    const schrittHTML = (s, i) => {
+      const nr = i + 1, zg = s.technik && KB.zeichnung(s.technik), ft = KB.schrittfoto(r, nr);
+      return `<li class="n-schritt" id="schritt-${nr}">
+        <div class="n-schritt-t"><span class="n-schritt-nr">${nr}</span><h3>${esc(s.titel)}</h3><span class="n-akt" title="${esc(s.aktion || '')}">${KB.aktionZeichen(s.aktion)}</span></div>
+        ${ft ? `<div class="n-schritt-foto">${ft}</div>` : ''}
+        <p class="lesetext">${esc(s.text)}</p>
+        ${zg ? `<figure class="n-zeichnung"><figcaption>So geht’s · ${esc(zg.titel)}</figcaption>${zg.svg}</figure>` : ''}
+        ${s.ohne ? `<div class="n-kasten oa-tipp"><b class="k">${I.glas}Ohne Alkohol</b>${esc(s.ohne)}</div>` : ''}
+        ${(s.merkmal || s.tipp) ? `<div class="n-neben${s.merkmal && s.tipp ? '' : ' eins'}">
+          ${s.merkmal ? `<div class="n-kasten merk"><b class="k">${I.auge}Daran erkennst du es</b>${esc(s.merkmal)}</div>` : ''}
+          ${s.tipp ? `<div class="n-kasten tipp"><b class="k">${I.kniff}Kniff vom Koch</b>${esc(s.tipp)}</div>` : ''}</div>` : ''}
+        ${s.dauer ? `<button class="timer-knopf" data-dauer="${s.dauer}" data-was="${esc(s.titel)}">${I.uhr} Timer ${zeitText(s.dauer)}</button>` : ''}
+      </li>`;
+    };
     main.innerHTML = `
       <a class="zurueck no-print" href="#/buch/${r.kueche}">${I.pfeilL} Buch ${esc(k.kurz)}</a>
-      <article class="rezept">
-        <aside class="rezept-seite">
-          <div class="rezept-bild">${KB.titelbild(r, k.f[0])}</div>
-          <div class="kachel eckdaten">
-            <div><b>${zeitText(gesamtZeit(r))}</b><span>gesamt</span></div>
-            <div><b>${zeitText((z.vorbereitung || 0) + (z.garen || 0))}</b><span>aktiv &amp; garen</span></div>
-            <div><b>${KB.SCHWIERIG[r.schwierigkeit]}</b><span>Schwierigkeit</span></div>
-          </div>
-          <div class="knoepfe">
-            <button class="knopf haupt" id="km-start">${I.play} Kochmodus starten</button>
-            <button class="knopf sprachkochen" id="km-sprachstart">${I.mikro} Mit Sprache kochen</button>
-            <button class="knopf fav${fav.hat(id) ? ' an' : ''}" id="fav">${fav.hat(id) ? I.herzVoll : I.herz} <span>${fav.hat(id) ? 'Gemerkt' : 'Merken'}</span></button>
-            <button class="knopf" id="einkauf">${I.korb} Einkaufsliste</button>
-          </div>
-          <section class="kachel zutaten" aria-labelledby="h-zut">
-            <div class="zutaten-kopf"><h2 id="h-zut">Zutaten</h2>
-              <div class="portionen" aria-label="Portionen"><button id="p-minus" aria-label="Eine Portion weniger">−</button><span id="p-zahl" aria-live="polite"></span><button id="p-plus" aria-label="Eine Portion mehr">+</button></div>
-            </div>
-            ${hatAlk ? `<div class="ek-sicht oa-wahl no-print" role="group" aria-label="Mit oder ohne Alkohol kochen">
-              <button class="ek-wahl${ohne ? '' : ' an'}" data-oa="0" aria-pressed="${!ohne}">Original</button>
-              <button class="ek-wahl${ohne ? ' an' : ''}" data-oa="1" aria-pressed="${ohne}">Ohne Alkohol</button></div>
-            <p class="oa-info">${ohne ? 'Grün markiert ist der Ersatz.' : 'In diesem Rezept steckt Alkohol.'} <a class="no-print" href="#/ohne-alkohol">Alle Ersatzmittel</a></p>` : ''}
-            <div id="zutatenliste"></div>
-            ${ohne && hatAlk ? (() => { const a = OA.umrechnen(original).funde.filter(f => f.auch); const da = new Set(); const l = a.filter(f => !da.has(f.label + f.auch) && da.add(f.label + f.auch)); return l.length ? `<div class="oa-auch"><h3>Geht auch</h3>${l.map(f => `<p><b>${esc(OA.kurz(f.label))}:</b> ${esc(f.auch)}</p>`).join('')}</div>` : ''; })() : ''}
-          </section>
-          <button class="knopf no-print" id="drucken">${I.druck} Rezept drucken</button>
-        </aside>
-        <div class="rezept-haupt">
-          <header class="kachel rezept-titel">
-            ${IDX[id] ? `<a class="fundstelle oben" href="#/buch/${r.kueche}">${I.buch}${esc(fundstelleText(IDX[id]))}</a>` : ''}
-            <div class="ort"><a href="#/buch/${r.kueche}">${esc(k.name)}</a>${(() => { const ln = LAENDER_IN[r.kueche] ? landVon({ k: r.kueche, r: r.region }).name : ''; return (ln ? `<b class="ort-land">${esc(ln)}</b>` : '') + (r.region && r.region !== ln ? `<span>${esc(r.region)}</span>` : ''); })()}
-              <span>${esc(kat.name)}${sorte ? ': ' + esc(sorte) : ''}</span>${r.vegetarisch_moeglich && ['fleisch', 'fisch'].includes(r.hauptkategorie) ? '<span style="color:var(--gruen);font-weight:600">auch vegetarisch möglich</span>' : ''}<span>${esc(KB.GANG[r.gang] || '')}</span><span>${KB.BEKANNT(r.beliebtheit)}</span></div>
+      <article class="n-rezept">
+        <header class="n-rz-kopf">
+          <div class="n-rz-bild">${KB.titelbild(r, k.f[0])}</div>
+          <div class="n-rz-titel">
+            <div class="n-ueber">${esc(k.kurz)}${landName && landName !== k.kurz ? ' · ' + esc(landName) : ''}${r.region && r.region !== landName ? ' · ' + esc(r.region) : ''}</div>
             <h1>${esc(r.name)}</h1>${r.originalname && r.originalname !== r.name ? `<div class="orig">${esc(r.originalname)}</div>` : ''}
             <p class="kurz">${esc(r.kurz)}</p>
-          </header>
-          <section class="kachel abschnitt"><h2>Herkunft &amp; Hintergrund</h2><p>${esc(r.hintergrund)}</p>
-            ${koeche ? `<div class="koch-box">${koeche}</div>` : ''}
-            ${(r.ausruestung || []).length ? `<h2 style="margin-top:18px;font-size:18px">Das brauchst du</h2><div class="ausruestung">${r.ausruestung.map(a => `<span>${esc(a)}</span>`).join('')}</div>` : ''}
-          </section>
-          <section class="kachel abschnitt" aria-labelledby="h-sch"><h2 id="h-sch">Zubereitung in ${r.schritte.length} Schritten</h2>
-            <ol class="schritte" style="list-style:none;padding:0;margin:0">${r.schritte.map((s, i) => `
-              <li class="schritt" id="schritt-${i + 1}">
-                <div class="schritt-bild">${KB.schrittbild(s.aktion, r.farben, r.id + i)}</div>
-                <div><div class="schritt-kopf"><span class="schritt-nr">${i + 1}</span><h3>${esc(s.titel)}</h3></div>
-                  <p class="lesetext">${esc(s.text)}</p>
-                  ${s.ohne ? `<div class="tipp oa-tipp"><b>Ohne Alkohol:</b> ${esc(s.ohne)}</div>` : ''}
-                  ${s.tipp ? `<div class="tipp"><b>Kniff:</b> ${esc(s.tipp)}</div>` : ''}
-                  ${s.dauer ? `<button class="timer-knopf" data-dauer="${s.dauer}" data-was="${esc(s.titel)}">${I.uhr} Timer ${zeitText(s.dauer)}</button>` : ''}
-                </div></li>`).join('')}</ol>
-          </section>
-          ${(r.profitipps || []).length ? `<section class="kachel abschnitt"><h2>Tipps der Profis</h2><ul class="aufzaehlung">${r.profitipps.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
-          <div class="zweispaltig">
-            ${(r.varianten || []).length ? `<section class="kachel abschnitt"><h2>Varianten</h2><ul class="aufzaehlung">${r.varianten.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
-            ${((r.beilagen || []).length || r.getraenk) ? `<section class="kachel abschnitt"><h2>Dazu passt</h2>
-              ${(r.beilagen || []).length ? `<ul class="aufzaehlung">${r.beilagen.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-              ${r.getraenk ? `<p><b>Im Glas:</b> ${esc((ohne && OA.glas(r)) || r.getraenk)}</p>` : ''}</section>` : ''}
+            <div class="n-fakten">
+              <div><b>${zeitText(gesamtZeit(r))}</b><span>gesamt</span></div>
+              <div><b>${zeitText((z.vorbereitung || 0) + (z.garen || 0))}</b><span>aktiv &amp; garen</span></div>
+              <div><b>${KB.SCHWIERIG[r.schwierigkeit]}</b><span>Schwierigkeit</span></div>
+              <div><b>${KB.BEKANNT(r.beliebtheit)}</b><span>${esc(kat.name)}${sorte ? ': ' + esc(sorte) : ''}${r.vegetarisch_moeglich && ['fleisch', 'fisch'].includes(r.hauptkategorie) ? ' · auch vegetarisch möglich' : ''}</span></div>
+            </div>
+            <div class="n-rz-knoepfe no-print">
+              <button class="n-kn haupt" id="km-start">${I.play}Kochmodus starten</button>
+              <button class="n-kn sprachkochen" id="km-sprachstart">${I.mikro}Mit Sprache kochen</button>
+              <button class="n-kn fav${fav.hat(id) ? ' an' : ''}" id="fav">${fav.hat(id) ? I.herzVoll : I.herz} <span>${fav.hat(id) ? 'Gemerkt' : 'Merken'}</span></button>
+              <button class="n-kn" id="einkauf">${I.korb}Einkaufsliste</button>
+              <button class="n-kn" id="drucken">${I.druck}Drucken</button>
+            </div>
+            ${fs ? `<a class="n-fundstelle" href="#/buch/${r.kueche}">${I.buch}Buch ${esc(fs.buch.kurz)} · ${esc(fs.kapitel)} · Seite ${fs.seite}</a>` : ''}
           </div>
-          ${(r.quellen || []).length ? `<section class="kachel abschnitt quellen"><h2 style="font-size:18px">Recherche-Quellen</h2>
-            <ul class="aufzaehlung" style="font-family:var(--ui);font-size:14.5px">${r.quellen.map(q => `<li><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.titel || q.url)}</a></li>`).join('')}</ul>
-            <p class="quellen-hinweis">Die Anleitung ist eigenständig für dieses Kochbuch geschrieben; die Quellen zeigen, wo die Hintergründe und Techniken recherchiert wurden.</p></section>` : ''}
+        </header>
+        ${r.kochwort ? `<section class="n-kochwort"><span class="n-muetze" aria-hidden="true">${I.muetze}</span><div><small class="n-ueber">Der Koch sagt</small><p>„${esc(r.kochwort)}“</p></div></section>` : ''}
+        <div class="n-zwei">
+          <aside class="n-rz-seite">
+            <section class="n-zutaten" aria-labelledby="h-zut">
+              <div class="zutaten-kopf"><h2 id="h-zut">Zutaten</h2>
+                <div class="portionen" aria-label="Portionen"><button id="p-minus" aria-label="Eine Portion weniger">−</button><span id="p-zahl" aria-live="polite"></span><button id="p-plus" aria-label="Eine Portion mehr">+</button></div>
+              </div>
+              ${hatAlk ? `<div class="ek-sicht oa-wahl no-print" role="group" aria-label="Mit oder ohne Alkohol kochen">
+                <button class="ek-wahl${ohne ? '' : ' an'}" data-oa="0" aria-pressed="${!ohne}">Original</button>
+                <button class="ek-wahl${ohne ? ' an' : ''}" data-oa="1" aria-pressed="${ohne}">Ohne Alkohol</button></div>
+              <p class="oa-info">${ohne ? 'Grün markiert ist der Ersatz.' : 'In diesem Rezept steckt Alkohol.'} <a class="no-print" href="#/ohne-alkohol">Alle Ersatzmittel</a></p>` : ''}
+              <div id="zutatenliste"></div>
+              ${ohne && hatAlk ? (() => { const a = OA.umrechnen(original).funde.filter(f => f.auch); const da = new Set(); const l = a.filter(f => !da.has(f.label + f.auch) && da.add(f.label + f.auch)); return l.length ? `<div class="oa-auch"><h3>Geht auch</h3>${l.map(f => `<p><b>${esc(OA.kurz(f.label))}:</b> ${esc(f.auch)}</p>`).join('')}</div>` : ''; })() : ''}
+            </section>
+            ${(r.ausruestung || []).length ? `<section class="n-brauchst"><h2>Das brauchst du</h2><div class="ausruestung">${r.ausruestung.map(a => `<span>${esc(a)}</span>`).join('')}</div></section>` : ''}
+          </aside>
+          <div class="n-rz-haupt">
+            <section aria-labelledby="h-sch">
+              <div class="n-abschnitt-kopf"><h2 id="h-sch">Zubereitung</h2><span>${r.schritte.length} Schritte${nFotos ? ' · ' + nFotos + ' mit Foto' : ''}${nZeich ? ' · ' + nZeich + ' mit Zeichnung' : ''}</span></div>
+              <ol class="n-schritte">${r.schritte.map(schrittHTML).join('')}</ol>
+            </section>
+            ${(r.fehler || []).length ? `<section class="n-schief"><div class="n-abschnitt-kopf"><h2>Wenn etwas schiefgeht</h2></div><div class="n-schief-gitter">${r.fehler.map(f => `<div class="n-schief-k"><h3>${esc(f.problem)}</h3><p><b>Woran es liegt:</b> ${esc(f.ursache)}</p><p class="r"><b>So rettest du es:</b> ${esc(f.rettung)}</p></div>`).join('')}</div></section>` : ''}
+            ${(r.profitipps || []).length ? `<section class="n-profi"><div class="n-abschnitt-kopf"><h2>Was Profis anders machen</h2></div><ol>${r.profitipps.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol></section>` : ''}
+            <section class="n-herkunft"><div class="n-abschnitt-kopf"><h2>Herkunft &amp; Hintergrund</h2></div><p class="lesetext">${esc(r.hintergrund)}</p>
+              ${koeche ? `<div class="koch-box">${koeche}</div>` : ''}</section>
+            <div class="n-dazu">
+              ${(r.varianten || []).length ? `<section><h2>Varianten</h2><ul class="aufzaehlung">${r.varianten.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+              ${((r.beilagen || []).length || r.getraenk) ? `<section><h2>Dazu passt</h2>
+                ${(r.beilagen || []).length ? `<ul class="aufzaehlung">${r.beilagen.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+                ${r.getraenk ? `<p><b>Im Glas:</b> ${esc((ohne && OA.glas(r)) || r.getraenk)}</p>` : ''}</section>` : ''}
+            </div>
+            ${(r.quellen || []).length ? `<section class="n-quellen"><h2>Recherche-Quellen</h2>
+              <ul class="aufzaehlung">${r.quellen.map(q => `<li><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.titel || q.url)}</a></li>`).join('')}</ul>
+              <p class="quellen-hinweis">Die Anleitung ist eigenständig für dieses Kochbuch geschrieben; die Quellen zeigen, wo die Hintergründe und Techniken recherchiert wurden.</p></section>` : ''}
+            ${KB.hatFoto(id) ? `<p class="n-ki-hinweis">Die Fotos zu diesem Rezept sind mit KI erzeugt (Google Gemini) und zeigen, wie es aussehen soll.</p>` : ''}
+          </div>
         </div>
       </article>`;
 
@@ -1259,7 +1299,7 @@ ${legendenHTML()}
       r.zutaten.map(g => `<div class="zgruppe">${g.gruppe ? `<h3>${esc(g.gruppe)}</h3>` : ''}${g.liste.map(zt => `<div class="zut" style="grid-template-columns:92px 1fr"><span class="menge">${zt.menge != null ? mengeText(zt.menge * f, zt.einheit) : ''}</span><span>${esc(zt.name)}</span></div>`).join('')}</div>`).join('');
 
     const status = t => { const s = q('#km-status'); if (s) s.textContent = t; };
-    const schrittText = k => { const s = r.schritte[k]; return `Schritt ${k + 1} von ${n}. ${s.titel}. ${s.text}${s.ohne ? ' Ohne Alkohol: ' + s.ohne : ''}${s.tipp ? ' Kniff: ' + s.tipp : ''}`; };
+    const schrittText = k => { const s = r.schritte[k]; return `Schritt ${k + 1} von ${n}. ${s.titel}. ${s.text}${s.ohne ? ' Ohne Alkohol: ' + s.ohne : ''}${s.merkmal ? ' Daran erkennst du es: ' + s.merkmal : ''}${s.tipp ? ' Kniff vom Koch: ' + s.tipp : ''}`; };
     const sprechbar = t => t.replace(/(\d+)\s*°C/g, '$1 Grad').replace(/(\d+)\s*-\s*(\d+)/g, '$1 bis $2').replace(/\bca\.\s/g, 'circa ').replace(/\bz\. ?B\./g, 'zum Beispiel').replace(/\bEL\b/g, 'Esslöffel').replace(/\bTL\b/g, 'Teelöffel').replace(/\bMin\./g, 'Minuten').replace(/\bStd\./g, 'Stunden').replace(/½/g, 'ein halb').replace(/¼/g, 'ein viertel').replace(/¾/g, 'drei viertel');
     function lies(k) {
       KB.sprecher.sprich(sprechbar(schrittText(k)), () => {
@@ -1281,11 +1321,14 @@ ${legendenHTML()}
       merker.setz({ km: { id: r.id, schritt: i } });
       q('#km-fs').style.width = ((i + 1) / n * 100) + '%';
       q('#km-inhalt').innerHTML = `<div class="km-schritt">
-        <div class="km-bild">${KB.schrittbild(s.aktion, r.farben, r.id + i)}</div>
+        ${(() => { const ft = KB.schrittfoto(r, i + 1), zg = s.technik && KB.zeichnung(s.technik);
+          return ft ? `<div class="km-bild km-foto">${ft}</div>` : zg ? `<div class="km-bild km-zeichnung"><figure class="n-zeichnung"><figcaption>So geht’s · ${esc(zg.titel)}</figcaption>${zg.svg}</figure></div>` : `<div class="km-bild km-zeichen">${KB.aktionZeichen(s.aktion)}</div>`; })()}
         <div><div class="km-zahl">Schritt ${i + 1} von ${n}</div><h2>${esc(s.titel)}</h2>
           <p class="km-text">${esc(s.text)}</p>
-          ${s.ohne ? `<div class="tipp oa-tipp"><b>Ohne Alkohol:</b> ${esc(s.ohne)}</div>` : ''}
-          ${s.tipp ? `<div class="tipp"><b>Kniff:</b> ${esc(s.tipp)}</div>` : ''}
+          ${KB.schrittfoto(r, i + 1) && s.technik && KB.zeichnung(s.technik) ? `<figure class="n-zeichnung"><figcaption>So geht’s · ${esc(KB.zeichnung(s.technik).titel)}</figcaption>${KB.zeichnung(s.technik).svg}</figure>` : ''}
+          ${s.ohne ? `<div class="n-kasten oa-tipp"><b class="k">${I.glas}Ohne Alkohol</b>${esc(s.ohne)}</div>` : ''}
+          ${s.merkmal ? `<div class="n-kasten merk"><b class="k">${I.auge}Daran erkennst du es</b>${esc(s.merkmal)}</div>` : ''}
+          ${s.tipp ? `<div class="n-kasten tipp"><b class="k">${I.kniff}Kniff vom Koch</b>${esc(s.tipp)}</div>` : ''}
           ${s.dauer ? `<button class="timer-knopf" id="km-timer">${I.uhr} Timer ${zeitText(s.dauer)} starten</button>` : ''}
         </div></div>`;
       q('#km-inhalt').scrollTop = 0;
@@ -1459,10 +1502,10 @@ ${legendenHTML()}
     const bekannt = einmal(k.bekannt_fuer), buecher = einmal(k.buecher);
     const rez = k._rez.slice().sort((a, b) => b.b - a.b);
     main.innerHTML = `<a class="zurueck" href="${leg ? '#/' : '#/koeche'}">${I.pfeilL} ${leg ? 'Startseite' : 'Alle Köche'}</a>
-      <div class="kachel abschnitt koch-kopf${leg ? ' mit-bild' : ''}">
-        ${leg ? `<img class="koch-portrait" src="bilder/${leg[1]}.svg" alt="${esc(leg[2])}">` : `<span class="monogramm" style="width:96px;height:96px;font-size:34px" aria-hidden="true">${monogramm(k.name)}</span>`}
+      <div class="kachel abschnitt koch-kopf">
+        ${leg ? `<span class="n-muetze gross" aria-hidden="true">${I.muetze}</span>` : `<span class="monogramm" style="width:96px;height:96px;font-size:34px" aria-hidden="true">${monogramm(k.name)}</span>`}
         <div><h1 style="font-family:var(--lese);font-size:34px;margin:0;line-height:1.15">${esc(oeff ? st.titel : k.name)}</h1>
-          ${oeff ? `<p>Spezialrezepte aus der Sterneküche – als Heimküchen-Fassungen Schritt für Schritt erklärt. Die Figur ist frei erfunden.</p>`
+          ${oeff ? `<p>Spezialrezepte aus der Sterneküche – als Heimküchen-Fassungen Schritt für Schritt erklärt.</p>`
           : `<div style="color:var(--tinte-3)">${esc(k.land || '')}${k.stil ? ' · ' + esc(k.stil) : ''}</div>
           <p>${esc(k.kurzbio)}</p>`}
           ${rez.length ? `<a class="knopf-spezial" href="#koch-rezepte">${I.buch} ${rez.length} ${rez.length === 1 ? 'Spezialrezept' : 'Spezialrezepte'} ansehen</a>` : ''}
@@ -1706,7 +1749,7 @@ ${legendenHTML()}
     vorbereiten();
     wiederherstellen();
     window.addEventListener('hashchange', route);
-    route();
+    skript('daten/fotos.js').catch(() => {}).then(route);
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     /* „Neue Version – jetzt aktualisieren“ (lib/tw-version.js): vorher den neuen Offline-Speicher fertig laden lassen,
        sonst zeigt der Neustart noch einmal die alte Startdatei aus dem Zwischenspeicher. Favoriten/Einkauf liegen schon sicher im Gerät. */
