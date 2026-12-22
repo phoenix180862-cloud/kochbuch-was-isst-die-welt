@@ -213,7 +213,7 @@
   }
   function einbandBild(b) {
     const f = buchFoto(b);
-    return { foto: !!f, html: f ? `<img class="foto" src="${KB.fotoUrl(f.id)}" alt="" loading="lazy" decoding="async">` : KB.kachelbild(b.muster || SONDER_MUSTER[b.id], b.f || (b.cb && b.cb.farben), 'buch-' + b.id, b.sonder ? null : b.bg) };
+    return { foto: !!f, html: f ? `<img class="foto" src="${KB.fotoUrl(f.id, 0, true)}" alt="" loading="lazy" decoding="async">` : KB.kachelbild(b.muster || SONDER_MUSTER[b.id], b.f || (b.cb && b.cb.farben), 'buch-' + b.id, b.sonder ? null : b.bg) };
   }
   function buchHTML(b) {
     const n = rezepteIm(b).length, e = einbandBild(b), g = b.sonder ? null : KB.GRUPPEN.find(x => x.id === b.gruppe);
@@ -984,13 +984,13 @@
   /* Rezeptkarte mit Foto oder Kachel – für Buchkapitel */
   function rezeptKarte(r, seite, land) {
     return `<a class="n-rk" href="#/rezept/${r.id}" data-h="${r.h}">
-      <span class="n-rk-bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa })}${seite ? `<span class="n-rk-seite">S. ${seite}</span>` : ''}</span>
+      <span class="n-rk-bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, null, true)}${seite ? `<span class="n-rk-seite">S. ${seite}</span>` : ''}</span>
       <span class="n-rk-t"><b>${esc(r.n)}</b><span class="n-rk-kurz">${esc(r.ku)}</span>
         <span class="n-rk-meta"><span>${I.uhr}${zeitText(r.z)}</span><span class="n-punkte" title="${KB.SCHWIERIG[r.sw]}">${[1, 2, 3].map(i => `<i class="${i <= r.sw ? 'an' : ''}"></i>`).join('')}${KB.SCHWIERIG[r.sw]}</span>${land ? `<span>${esc(land)}</span>` : ''}</span></span></a>`;
   }
   function karteKlein(r) {
     const k = kuecheVon(r.k);
-    return `<a class="karte-klein" href="#/rezept/${r.id}"><span class="bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, k.f[0])}</span>
+    return `<a class="karte-klein" href="#/rezept/${r.id}"><span class="bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, k.f[0], true)}</span>
       <span><b>${esc(r.n)}</b><span>${esc(k.kurz)} · ${zeitText(r.z)}</span></span></a>`;
   }
 
@@ -1091,7 +1091,7 @@
     const sorte = r.fs ? KB.FLEISCH[r.fs] : (r.fi ? KB.FISCH[r.fi] : '');
     return `<a class="zeile" href="#/rezept/${r.id}">
       <span class="rang" aria-hidden="true">${rang || ''}</span>
-      <span class="bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, k.f[0])}</span>
+      <span class="bild">${KB.titelbild({ id: r.id, name: r.n, k: r.k, farben: r.fa }, k.f[0], true)}</span>
       <span>
         <h3>${esc(r.n)}${r.o && r.o !== r.n ? ` <span class="orig">${esc(r.o)}</span>` : ''}</h3>
         <span class="kurz">${esc(r.ku)}</span>
