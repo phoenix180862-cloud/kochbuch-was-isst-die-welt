@@ -1,7 +1,7 @@
 /* „Was isst die Welt?“ – Offline-Speicher: einmal geöffnete Seiten und Küchen funktionieren auch ohne Netz */
-const STAND = 'weltkochbuch-20261222-2150';
-const KERN = ['./', 'index.html', 'frei-config.js?v=20261222-2150', 'css/app.css?v=20261222-2150', 'css/optik2.css?v=20261222-2150', 'js/kuechen.js?v=20261222-2150', 'js/muster.js?v=20261222-2150',
-  'js/bilder.js?v=20261222-2150', 'js/zeichnungen.js?v=20261222-2150', 'js/fotos.js?v=20261222-2150', 'js/ki.js?v=20261222-2150', 'js/einkauf-app.js?v=20261222-2150', 'js/sprache.js?v=20261222-2150', 'js/alkoholfrei.js?v=20261222-2150', 'js/app.js?v=20261222-2150', 'daten/index.js?v=20261222-2150', 'lib/tw-version.js?v=20261222-2150', 'manifest.json', 'icon-192.png', 'bilder/loeffel.svg', 'bilder/tw-logo-original.png', 'bilder/tw-logo-original-dunkel.png'];
+const STAND = 'weltkochbuch-20261222-2235';
+const KERN = ['./', 'index.html', 'frei-config.js?v=20261222-2235', 'css/app.css?v=20261222-2235', 'css/optik2.css?v=20261222-2235', 'js/kuechen.js?v=20261222-2235', 'js/muster.js?v=20261222-2235',
+  'js/bilder.js?v=20261222-2235', 'js/zeichnungen.js?v=20261222-2235', 'js/fotos.js?v=20261222-2235', 'js/ki.js?v=20261222-2235', 'js/einkauf-app.js?v=20261222-2235', 'js/sprache.js?v=20261222-2235', 'js/alkoholfrei.js?v=20261222-2235', 'js/app.js?v=20261222-2235', 'daten/index.js?v=20261222-2235', 'lib/tw-version.js?v=20261222-2235', 'manifest.json', 'icon-192.png', 'bilder/loeffel.svg', 'bilder/tw-logo-original.png', 'bilder/tw-logo-original-dunkel.png'];
 /* Fotos liegen in einem eigenen Speicher, der eine neue Version übersteht (sonst lüde jedes Update alle Bilder neu).
    Werden Fotos ersetzt, hier die Nummer hochzählen. */
 const FOTOS = 'weltkochbuch-fotos-1';
