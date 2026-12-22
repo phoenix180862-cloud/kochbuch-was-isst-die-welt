@@ -511,6 +511,45 @@
       ${nr(298, 16, 3)}${txt(348, 118, 'Nudelholz über den Rand')}${txt(348, 133, 'rollen: Überstand fällt ab')}
     `)
   };
+  Z['form-auslegen'] = {
+    titel: 'Form mit Backpapier auslegen',
+    svg: svg(420, 150, `
+      ${formQ(16)}<path d="M30 58l7 32h70l7-32" stroke="#e7c98a" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>
+      <path d="M96 24l-22 40" ${S} stroke-width="3"/><path d="M70 60l8 6-12 14-4-4Z" ${F}/>
+      ${nr(22, 16, 1)}${txt(72, 118, 'Form dünn fetten:')}${txt(72, 133, 'so haftet das Papier')}
+      ${formQ(154)}<path d="M150 34l16 58h88l16-58" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M150 34l16 58h88l16-58" ${S} stroke-width="1.4"/>
+      ${pfeil('M190 56l-16 30', 'M172 76l2 10 9-5')}${pfeil('M230 56l16 30', 'M248 76l-2 10-9-5')}
+      ${nr(160, 16, 2)}${txt(210, 118, 'Papier mit Überstand,')}${txt(210, 133, 'in die Ecken drücken')}
+      ${formQ(292)}<path d="M300 22l8 22h80l8-22" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M300 22l8 22h80l8-22" ${S} stroke-width="1.4"/>
+      <rect x="312" y="24" width="72" height="18" rx="4" style="fill:#8f5b2e" stroke="currentColor" stroke-width="1.8"/>
+      ${pfeil('M300 70V50', 'M294 58l6-8 6 8')}${pfeil('M396 70V50', 'M390 58l6-8 6 8')}
+      ${nr(298, 16, 3)}${txt(348, 118, 'am Überstand')}${txt(348, 133, 'herausheben')}
+    `)
+  };
+  Z['kartoffeln-pressen'] = {
+    titel: 'Kartoffeln heiß pressen',
+    svg: svg(420, 150, `
+      <path d="M58 24c-4 6 4 8 0 14M74 20c-4 6 4 8 0 14M90 24c-4 6 4 8 0 14" ${S} stroke-width="1.6"/>
+      <ellipse cx="72" cy="70" rx="34" ry="22" style="fill:#f1dfae" stroke="currentColor" stroke-width="2"/>
+      <path d="M38 70c0-12 15-22 34-22 3 0 6 .3 9 .8-9 9-12 27-5 42-1 .1-3 .2-4 .2-19 0-34-9-34-21Z" style="fill:#b98a4e" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M86 50c8 8 20 6 26-4" stroke="#b98a4e" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${nr(22, 16, 1)}${txt(72, 118, 'heiß pellen,')}${txt(72, 133, 'kurz ausdampfen lassen')}
+      <path d="M166 34h92" ${S} stroke-width="4"/><path d="M166 34l22 20" ${S} stroke-width="3"/>
+      <rect x="196" y="38" width="28" height="10" rx="2" ${F}/><path d="M210 34v4" ${S} stroke-width="3"/>
+      <path d="M188 48h44v26h-44Z" ${F}/><path d="M232 56h28" ${S} stroke-width="4"/>
+      ${[194, 202, 210, 218, 226].map((x, i) => `<path d="M${x} 76c-2 4 2 6 0 ${i % 2 ? 12 : 16}" stroke="#d9b870" stroke-width="2.6" fill="none" stroke-linecap="round"/>`).join('')}
+      <path d="M178 94h64c0 9-13 13-32 13s-32-4-32-13Z" ${F}/>
+      ${pfeil('M270 12v16', 'M264 20l6 8 6-8')}
+      ${nr(160, 16, 2)}${txt(210, 122, 'heiß durch die')}${txt(210, 137, 'Presse drücken')}
+      <path d="M298 100c3-18 12-28 22-28s19 10 22 28Z" style="fill:#f1dfae" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M308 94c2-4 4-4 6 0M318 86c2-4 4-4 6 0M326 94c2-4 4-4 6 0M316 78c2-3 4-3 5 0" ${S} stroke-width="1.3"/>
+      ${haken(320, 56)}
+      <path d="M376 34v40" ${S} stroke-width="3.4"/><path d="M362 76h28M362 76v8M369 76v8M376 76v8M383 76v8M390 76v8" ${S}/>
+      <path d="M356 100c4-9 36-9 40 0Z" style="fill:#d9c084" stroke="currentColor" stroke-width="1.8"/>
+      ${kreuz(398, 48)}
+      ${nr(298, 16, 3)}${txt(348, 118, 'locker statt zäh: nicht')}${txt(348, 133, 'stampfen, nicht mixen')}
+    `)
+  };
   Z['boden-teilen'] = {
     titel: 'Tortenboden teilen',
     svg: svg(300, 150, `
