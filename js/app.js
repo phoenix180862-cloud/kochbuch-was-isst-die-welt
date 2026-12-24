@@ -211,15 +211,17 @@
     if (f) einbandBenutzt.add(f.id);
     return f;
   }
-  function einbandBild(b) {
+  function einbandBild(b, gross) {
+    if (KB.hatEinband(b.id)) return { foto: true, html: `<img class="foto" src="${KB.einbandUrl(b.id, !gross)}" alt="" loading="lazy" decoding="async">` };
     const f = buchFoto(b);
     return { foto: !!f, html: f ? `<img class="foto" src="${KB.fotoUrl(f.id, 0, true)}" alt="" loading="lazy" decoding="async">` : KB.kachelbild(b.muster || SONDER_MUSTER[b.id], b.f || (b.cb && b.cb.farben), 'buch-' + b.id, b.sonder ? null : b.bg) };
   }
   function buchHTML(b) {
-    const n = rezepteIm(b).length, e = einbandBild(b), g = b.sonder ? null : KB.GRUPPEN.find(x => x.id === b.gruppe);
-    return `<a class="n-band${e.foto ? ' mit-foto' : ''}" href="${buchLink(b)}" aria-label="${esc(b.kurz)} – ${n} Rezepte">
-      <span class="nb-bild">${e.html}</span><span class="nb-zahl">${n} Rezepte</span>
-      <span class="nb-t"><small>${b.sonder ? 'Sonderband' : esc(g ? g.name : '')}</small><b>${esc(b.kurz)}</b><span>${esc(b.unter)}</span></span></a>`;
+    const n = rezepteIm(b).length, e = einbandBild(b);
+    const wort = Math.max(...b.kurz.split(/[\s-]+/).map(w => w.length)); // lange Wörter (Festtagsküche, Großbritannien) kleiner setzen statt trennen
+    return `<a class="n-band${e.foto ? ' mit-foto' : ''}${wort > 13 ? ' lang lang2' : wort > 11 ? ' lang' : ''}" href="${buchLink(b)}" aria-label="${esc(b.kurz)} – ${n} Rezepte">
+      <span class="nb-bild">${e.html}</span>
+      <span class="nb-t"><small>${n} Rezepte</small><b>${esc(b.kurz)}</b><span>${esc(b.unter)}</span></span></a>`;
   }
   const kochImg = (k, h, extra = '') => `<img class="koch-bild" src="bilder/koch-${k}.svg" alt="${esc(KB.KOCHBILD[k].alt)}" loading="lazy" style="height:${h}px;width:${Math.round(h * KB.KOCHBILD[k].v)}px${extra}">`;
 
@@ -294,10 +296,29 @@
   const fundstelleText = r => { const f = fundstelle(r); return f ? `Buch ${f.buch.kurz} · ${f.kapitel} · S. ${f.seite}` : ''; };
 
   /* ---------- Startseite: Bücherregal ---------- */
-  function kontinentHTML(id, name, satz, ids) {
-    return `<section class="n-kont" aria-labelledby="k-${id}">
+  /* Füllfeld: Bleibt in der letzten Reihe eines Kontinents Platz, steht dort ein Feld im Fliesenmuster mit der Zahl der Rezepte
+     und dem Weg zu „Alle Gerichte aus …“. Wie breit es ist, hängt von der Spaltenzahl ab (6 am PC, 4 am Tablet, 2 am Handy). */
+  function fuellHTML(g, ids) {
+    const n = ids.length, rest = sp => (sp - n % sp) % sp, k = KB.KUECHE[ids[0]] || {};
+    const zahl = KB.INDEX.filter(r => ids.includes(r.k)).length;
+    return `<a class="n-fuell" href="#/gruppe/${g.id}" data-r6="${rest(6)}" data-r4="${rest(4)}" data-r2="${rest(2)}" aria-label="Alle ${zahl} Gerichte aus ${esc(g.name)}">
+      <span class="nf-muster" aria-hidden="true">${KB.kachelbild(k.muster, k.f, 'fuell-' + g.id, k.bg)}</span>
+      <span class="nf-t"><b>${zahl.toLocaleString('de-DE')}</b><small>Rezepte in ${n} Büchern</small><span>${esc(g.satz)}</span><em>Alle Gerichte aus ${esc(g.name)} ›</em></span></a>`;
+  }
+  function kontinentHTML(id, name, satz, ids, gruppe) {
+    return `<section class="n-kont" id="s-${id}" aria-labelledby="k-${id}">
       <div class="n-kont-kopf"><h2 id="k-${id}">${esc(name)}</h2><p>${esc(satz)}</p><span>${ids.length} Bücher</span></div>
-      <div class="n-regal">${ids.map(i => buchHTML(buchVon(i))).join('')}</div></section>`;
+      <div class="n-regal">${ids.map(i => buchHTML(buchVon(i))).join('')}${gruppe ? fuellHTML(gruppe, ids) : ''}</div></section>`;
+  }
+  /* Reise-Leiste: springt auf der Startseite zu einem Regal */
+  function reiseHTML() {
+    const kn = (ziel, bild, name, zahl) => `<button type="button" data-sprung="${ziel}">${bild}<span>${esc(name)}</span><small>${zahl}</small></button>`;
+    const bild = id => KB.hatEinband(id) ? `<img src="${KB.einbandUrl(id, true)}" alt="" loading="lazy" decoding="async">` : '<i></i>';
+    return `<nav class="n-reise" aria-label="Zu einem Regal springen">
+      ${kn('s-sonder', bild('fest'), 'Sonderbände', KB.SONDER.length)}
+      ${KB.GRUPPEN.map(g => { const l = KB.KUECHEN.filter(k => k.gruppe === g.id); return kn('s-' + g.id, bild(l[0] ? l[0].id : ''), g.name, l.length); }).join('')}
+      ${kn('s-meister', `<span class="n-muetze" aria-hidden="true">${I.muetze}</span>`, PRIVAT ? 'Meisterköche' : 'Sterneküche', '')}
+    </nav>`;
   }
   function tagesgericht() {
     const alle = KB.INDEX.filter(r => r.g === 'hauptgericht' && r.b >= 70), mitFoto = alle.filter(r => KB.hatFoto(r.id));
@@ -374,13 +395,13 @@
   function legendenHTML() {
     const ids = ['paul-bocuse'];
     Object.keys(BUEHNEN).forEach(g => Object.keys(BUEHNEN[g]).forEach(i => BUEHNEN[g][i].koeche.forEach(id => { if (!ids.includes(id)) ids.push(id); })));
-    return `<section class="n-meister" aria-labelledby="h-meister">
+    return `<section class="n-meister" id="s-meister" aria-labelledby="h-meister">
       <div class="n-kont-kopf"><h2 id="h-meister">${PRIVAT ? 'Die Meisterköche' : 'Sterneküche für zu Hause'}</h2><p>${PRIVAT ? 'Antippen – ihre Spezialrezepte öffnen sich, für die Heimküche erklärt' : 'Spezialrezepte aus der Sterneküche jedes Kontinents – antippen und nachkochen'}</p></div>
       <div class="n-meister-reihe">${ids.map(sternKoch).join('')}</div></section>`;
   }
   function fussHTML() {
     const l = [RECHTLICHES.impressum && `<a href="${RECHTLICHES.impressum}" target="_blank" rel="noopener">Impressum</a>`, RECHTLICHES.datenschutz && `<a href="${RECHTLICHES.datenschutz}" target="_blank" rel="noopener">Datenschutz</a>`].filter(Boolean);
-    return `<footer class="fuss"><p>${l.join(' · ')}${l.length ? ' · ' : ''}<button type="button" class="fuss-hinweise" id="hinweise-auf">Hinweise zu den Rezepten</button>${installierbar() ? ' · <button type="button" class="fuss-hinweise" id="app-installieren">Als App installieren</button>' : ''}</p><p class="fuss-werbung">Ein kostenloses Programm von Thomas Willwacher Fliesenlegermeister e.K. · <a href="https://www.thomas-willwacher.de/" target="_blank" rel="noopener">www.thomas-willwacher.de</a> · wird laufend weiterentwickelt, Updates kommen automatisch</p></footer>`;
+    return `<footer class="fuss"><p>${l.join(' · ')}${l.length ? ' · ' : ''}<button type="button" class="fuss-hinweise" id="hinweise-auf">Hinweise zu den Rezepten</button>${installierbar() ? ' · <button type="button" class="fuss-hinweise" id="app-installieren">Als App installieren</button>' : ''}</p><p class="fuss-werbung">Die Einband-Fotos der Bücher und die Rezeptfotos sind mit KI erzeugt.</p><p class="fuss-werbung">Ein kostenloses Programm von Thomas Willwacher Fliesenlegermeister e.K. · <a href="https://www.thomas-willwacher.de/" target="_blank" rel="noopener">www.thomas-willwacher.de</a> · wird laufend weiterentwickelt, Updates kommen automatisch</p></footer>`;
   }
   /* ---------- Als App installieren (PC/Android: Browser-Dialog, iPhone/iPad: Anleitung) ---------- */
   let installEvent = null;
@@ -420,7 +441,7 @@
     const tg = tagesgericht(), tk = kuecheVon(tg.k);
     einbandBenutzt.add(tg.id);
     const sonder = kontinentHTML('sonder', 'Sonderbände', 'Quer durch alle Küchen – nach Anlass und Gang', KB.SONDER.map(s => s.id));
-    const welt = KB.GRUPPEN.map(g => kontinentHTML(g.id, g.name, g.satz, KB.KUECHEN.filter(k => k.gruppe === g.id).map(k => k.id))).join('');
+    const welt = KB.GRUPPEN.map(g => kontinentHTML(g.id, g.name, g.satz, KB.KUECHEN.filter(k => k.gruppe === g.id).map(k => k.id), g)).join('');
     const nFoto = KB.fotoAnzahl();
     main.innerHTML = `
       <section class="n-buehne">
@@ -444,7 +465,6 @@
             <a class="n-kn leicht" href="#/ohne-alkohol">${I.glas}Ohne Alkohol</a>
             <a class="n-kn leicht nur-privat" href="#/koeche">${I.koch}Köche</a>
             <button class="n-kn leicht" id="info-auf" type="button">${I.info}Über das Buch</button>
-            <button class="n-kn leicht" type="button" data-farbwahl></button>
           </nav>
         </div>
         <a class="n-heute" href="#/rezept/${tg.id}" aria-label="Heute empfohlen: ${esc(tg.n)}">
@@ -453,9 +473,11 @@
         </a>
       </section>
       <div class="loeffel-rahmen"><div class="loeffel"><img src="bilder/loeffel.svg" alt=""><img class="loeffel-logo" src="bilder/tw-logo-original.png" alt="Thomas Willwacher Fliesenlegermeister e.K."></div></div>
-      ${legendenHTML()}
+      ${reiseHTML()}
       ${sonder}${welt}
+      ${legendenHTML()}
       ${fussHTML()}`;
+    main.querySelectorAll('.n-reise [data-sprung]').forEach(b => b.onclick = () => { const z = document.getElementById(b.dataset.sprung); if (z) z.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
     $('#hinweise-auf').onclick = hinweise;
     if ($('#app-installieren')) $('#app-installieren').onclick = installieren;
     $('#startsuche').onsubmit = e => { e.preventDefault(); const q = $('#start-q').value.trim(); location.hash = q ? '#/suche/' + encodeURIComponent(q) : '#/suche/'; };
@@ -515,7 +537,7 @@
       <h3>Kategorien</h3>
       <div class="ib-chips">${KB.HAUPT.map(h => `<span>${esc(h.name)} ${zaehl(r => r.h === h.id)}</span>`).join('')}</div>
       <h3>Fotos, Schriften, Muster</h3>
-      <p>${KB.fotoAnzahl() ? `Die Fotos (bisher ${KB.fotoAnzahl()} Gerichte) sind mit KI erzeugt (Google Gemini) und zeigen, wie ein Gericht oder Handgriff aussehen soll – es sind keine Aufnahmen aus einer echten Küche. ` : ''}Zeichnungen und Fliesenmuster der Einbände sind eigene Arbeiten. Schriften: Oswald, Source Sans 3 und Literata (SIL Open Font License 1.1), lokal eingebunden.</p>`;
+      <p>${KB.fotoAnzahl() ? `Die Fotos (bisher ${KB.fotoAnzahl()} Gerichte) und die Einband-Fotos der Bücher sind mit KI erzeugt (Google Gemini) und zeigen, wie ein Gericht oder Handgriff aussehen soll – es sind keine Aufnahmen aus einer echten Küche. ` : ''}Zeichnungen und Fliesenmuster sind eigene Arbeiten. Schriften: Oswald, Source Sans 3 und Literata (SIL Open Font License 1.1), lokal eingebunden.</p>`;
     document.body.appendChild(d);
     const zu = () => { d.close(); d.remove(); };
     d.querySelector('.zu-rot').onclick = zu;
@@ -543,7 +565,7 @@
     const koeche = (b.sonder || !PRIVAT) ? [] : KB.KOECHE.filter(k => (k.kueche || []).includes(b.id)).sort((x, y) => y._rez.length - x._rez.length).slice(0, 6);
     const hz = {}; alle.forEach(r => hz[r.h] = (hz[r.h] || 0) + 1);
     einbandBenutzt = new Set();
-    const eb = einbandBild(b), g = b.sonder ? null : KB.GRUPPEN.find(x => x.id === b.gruppe);
+    const eb = einbandBild(b, true), g = b.sonder ? null : KB.GRUPPEN.find(x => x.id === b.gruppe);
     main.innerHTML = `<a class="zurueck no-print" href="#/">${I.pfeilL} Alle Bücher</a>
       <section class="n-aufschlag">
         <div class="n-auf-bild${eb.foto ? '' : ' kachel-einband'}">${eb.html}</div>
@@ -942,7 +964,7 @@
     ['.n-heute', 'Willkommen!', 'Das ist „Was isst die Welt?“ – das Weltkochbuch von Thomas Willwacher. Jeden Tag steht hier ein anderes Gericht als Empfehlung. Ein Tipp darauf öffnet das Rezept.'],
     ['.n-b-text', 'Suchen & planen', (PRIVAT ? 'Hier findest du jedes Gericht nach Name, Zutat, Land oder Koch.' : 'Hier findest du jedes Gericht nach Name, Zutat oder Land.') + ' Der Menü-Baukasten stellt dir ein ganzes Menü zusammen – mit Seitenangaben und fertiger Einkaufsliste.'],
     ['section[aria-labelledby="k-sonder"]', 'Die Sonderbände', 'Quer durch alle Küchen: Suppen & Eintöpfe, Backbuch, Desserts, Frühstück, Grillen, Street Food, Festtagsküche, Gemüse und Vorspeisen.'],
-    ['section[aria-labelledby="k-europa"] .n-regal', 'Jedes Land ein eigenes Buch', 'Alle Länder der Welt stehen nach Kontinenten geordnet – jedes mit dem Fliesenmuster seiner Küche als Einband. Tipp ein Buch an – es schlägt sich auf, mit Inhaltsverzeichnis, Kapiteln und Seitenzahlen.'],
+    ['section[aria-labelledby="k-europa"] .n-regal', 'Jedes Land ein eigenes Buch', 'Alle Länder der Welt stehen nach Kontinenten geordnet – jedes mit einem Foto seiner bekanntesten Gerichte auf dem Einband. Tipp ein Buch an – es schlägt sich auf, mit Inhaltsverzeichnis, Kapiteln und Seitenzahlen.'],
     ['.n-meister', PRIVAT ? 'Die Meisterköche' : 'Sterneküche für zu Hause', PRIVAT ? 'Von Paul Bocuse bis Jiro Ono: Ein Tipp auf einen Koch zeigt alle seine Spezialrezepte, schön nach Gängen sortiert.' : 'Spezialrezepte aus der Sterneküche jedes Kontinents – für die Heimküche erklärt und nach Gängen sortiert.'],
     ['#heute-knopf', 'Was kochen wir heute?', 'Keine Idee? Hier gibt es jeden Tag neue Vorschläge – schnell, leicht, deftig oder einmal um die Welt. Jedes Rezept erklärt dir jeden Handgriff, mit Kochmodus, Zeitmessern und auf Wunsch sogar mit Sprachsteuerung. Guten Appetit!'],
   ];
@@ -1749,7 +1771,7 @@
     vorbereiten();
     wiederherstellen();
     window.addEventListener('hashchange', route);
-    skript('daten/fotos.js').catch(() => {}).then(route);
+    Promise.all([skript('daten/fotos.js').catch(() => {}), skript('daten/einband.js').catch(() => {})]).then(route);
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     /* „Neue Version – jetzt aktualisieren“ (lib/tw-version.js): vorher den neuen Offline-Speicher fertig laden lassen,
        sonst zeigt der Neustart noch einmal die alte Startdatei aus dem Zwischenspeicher. Favoriten/Einkauf liegen schon sicher im Gerät. */

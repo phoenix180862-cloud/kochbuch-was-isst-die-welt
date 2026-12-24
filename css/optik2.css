@@ -423,3 +423,136 @@ h1, h2, .n-kont-kopf h2, .n-abschnitt-kopf h2, .n-kap-kopf h2, .n-auf-text h1, .
 .n-kochwort p { font-style: italic; }
 .n-profi li, .lesetext, .n-intro, .n-lead, .n-rz-titel .kurz { font-family: var(--lese); }
 .heute h1, .heute h2 { text-transform: var(--kappe); letter-spacing: var(--titel-ls); }
+
+
+/* ================= Startseite 2.1 (Thomas 24.12.2026): jedes Buch mit Einband-Foto, Reise-Leiste, Füllfelder ================= */
+:root { --einband-akz: #f6c15a; --einband-t: #fff; --einband-grund: 8,14,22; }
+.n-buehne { padding-bottom: 18px; }
+.n-werkzeuge { gap: 4px 2px; }
+.n-werkzeuge .n-kn { padding: 0 10px; font-size: 15px; min-height: 44px; }
+.loeffel-rahmen { margin: 0 auto; }
+/* Reise-Leiste */
+.n-reise { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 6px 0 4px; }
+.n-reise button { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 18px 5px 6px; border-radius: 999px; border: 1px solid var(--linie); background: var(--karte); color: var(--tinte); font: 600 16px/1 var(--ui); cursor: pointer; box-shadow: var(--schatten); }
+.n-reise button:hover { border-color: var(--gold); }
+.n-reise button img, .n-reise button i, .n-reise button .n-muetze { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none; display: block; background: var(--grund-2); }
+.n-reise button .n-muetze { display: grid; border-width: 1px; background: transparent; }
+.n-reise button .n-muetze svg { width: 24px; height: 24px; }
+.n-reise button small { font: 600 13px/1 var(--ui); color: var(--tinte-3); }
+.n-reise button small:empty { display: none; }
+/* Regal-Überschrift */
+.n-kont, .n-meister { padding: 40px 0 4px; scroll-margin-top: 84px; }
+.n-kont-kopf { border-bottom: 0; padding-bottom: 0; margin-bottom: 20px; align-items: center; }
+.n-kont-kopf h2 { font-size: 38px; display: flex; align-items: center; gap: 14px; }
+.n-kont-kopf h2::before { content: ""; width: 6px; height: 32px; border-radius: 3px; background: var(--akz-knopf); flex: none; }
+.n-kont-kopf > span { border: 1px solid var(--linie); border-radius: 999px; padding: 5px 12px; font: 600 13px/1 var(--ui); color: var(--tinte-2); background: var(--karte); }
+/* Buch */
+.n-regal { gap: 24px 22px; }
+.n-band { border-radius: 5px 12px 12px 5px; color: var(--einband-t); box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 24px 30px -20px rgba(0,0,0,.7); transition: transform .18s ease, box-shadow .18s ease; }
+.n-band:hover { transform: translateY(-5px); box-shadow: 0 2px 4px rgba(0,0,0,.3), 0 30px 34px -20px rgba(0,0,0,.8); }
+.n-band .nb-bild img.foto { transition: transform .6s ease; }
+.n-band:hover .nb-bild img.foto { transform: scale(1.045); }
+.n-band.mit-foto::after { background: linear-gradient(180deg, rgba(var(--einband-grund),0) 50%, rgba(var(--einband-grund),.55) 70%, rgba(var(--einband-grund),.92) 100%); }
+.n-band::before { left: 0; width: 13px; background: linear-gradient(90deg, rgba(0,0,0,.5) 0%, rgba(255,255,255,.2) 55%, rgba(0,0,0,.14) 100%); box-shadow: none; }
+.nb-t { padding: 14px 12px 17px 25px; }
+.nb-t small { color: var(--einband-akz); opacity: 1; letter-spacing: .14em; margin-bottom: 7px; }
+.nb-t b { font-size: 25px; text-shadow: 0 1px 10px rgba(0,0,0,.65); }
+.n-band.lang .nb-t b { font-size: 20.5px; hyphens: manual; }
+.n-band.lang2 .nb-t b { font-size: 17.5px; }
+.nb-t small, .nb-t span { text-shadow: 0 1px 6px rgba(0,0,0,.7); }
+.nb-t span { font-size: 13.5px; opacity: .92; }
+/* Füllfeld am Ende eines Regals */
+.n-fuell { position: relative; display: none; overflow: hidden; border-radius: var(--r); border: 1px solid var(--linie); background: var(--karte); color: var(--tinte); text-decoration: none; box-shadow: var(--schatten); }
+.n-fuell:hover { border-color: var(--gold); }
+.nf-muster { position: absolute; inset: 0; opacity: .16; }
+.nf-t { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 22px 28px; }
+.nf-t b { font: 600 68px/1 var(--titel); color: var(--tinte); }
+.nf-t small { font: 600 13px/1.3 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.nf-t span { font: 400 19px/1.4 var(--lese); color: var(--tinte-2); max-width: 21em; margin-top: 6px; }
+.nf-t em { font: 600 15.5px/1.3 var(--ui); font-style: normal; color: var(--akz); margin-top: 10px; }
+@media (min-width: 1181px) {
+  .n-fuell[data-r6="1"], .n-fuell[data-r6="2"], .n-fuell[data-r6="3"], .n-fuell[data-r6="4"], .n-fuell[data-r6="5"] { display: block; }
+  .n-fuell[data-r6="2"] { grid-column: span 2; } .n-fuell[data-r6="3"] { grid-column: span 3; } .n-fuell[data-r6="4"] { grid-column: span 4; } .n-fuell[data-r6="5"] { grid-column: span 5; }
+  .n-fuell[data-r6="1"] .nf-t span { display: none; } .n-fuell[data-r6="1"] .nf-t b { font-size: 48px; } .n-fuell[data-r6="1"] .nf-t { padding: 16px; }
+}
+@media (min-width: 781px) and (max-width: 1180px) {
+  .n-fuell[data-r4="1"], .n-fuell[data-r4="2"], .n-fuell[data-r4="3"] { display: block; }
+  .n-fuell[data-r4="2"] { grid-column: span 2; } .n-fuell[data-r4="3"] { grid-column: span 3; }
+  .n-fuell[data-r4="1"] .nf-t span { display: none; } .n-fuell[data-r4="1"] .nf-t b { font-size: 48px; } .n-fuell[data-r4="1"] .nf-t { padding: 16px; }
+}
+/* Meisterköche: kompakt am Ende der Seite */
+.n-meister { padding-bottom: 10px; }
+.n-meister-reihe { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.n-koch { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; padding: 10px 14px; box-shadow: none; }
+.n-meister .n-muetze { width: 44px; height: 44px; grid-row: span 2; }
+.n-meister .n-muetze svg { width: 26px; height: 26px; }
+.n-koch b { font-size: 17px; }
+.n-meister .n-koch-unter { display: none; }
+@media (max-width: 1180px) {
+  .n-kont-kopf h2 { font-size: 32px; }
+  .n-meister-reihe { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nb-t b { font-size: 23px; }
+  .n-band.lang .nb-t b { font-size: 19.5px; }
+  .n-band.lang2 .nb-t b { font-size: 19.5px; }
+}
+@media (max-width: 780px) {
+  .n-buehne { padding-bottom: 8px; }
+  .n-reise { justify-content: flex-start; gap: 8px; padding-top: 2px; }
+  .n-reise button { min-height: 46px; padding: 4px 14px 4px 5px; font-size: 15px; gap: 8px; }
+  .n-reise button img, .n-reise button i, .n-reise button .n-muetze { width: 34px; height: 34px; }
+  .n-kont, .n-meister { padding-top: 30px; scroll-margin-top: 70px; }
+  .n-kont-kopf { margin-bottom: 14px; gap: 4px 12px; }
+  .n-kont-kopf h2 { font-size: 28px; gap: 10px; }
+  .n-kont-kopf h2::before { height: 24px; width: 5px; }
+  .n-kont-kopf p { order: 3; width: 100%; font-size: 15.5px; }
+  .n-kont-kopf > span { margin-left: auto; width: auto; }
+  .n-regal { gap: 16px 14px; }
+  .nb-t { padding: 12px 10px 14px 22px; }
+  .nb-t b { font-size: 20px; }
+  .n-band.lang .nb-t b { font-size: 17px; }
+  .n-band.lang2 .nb-t b { font-size: 14.5px; }
+  .nb-t span { font-size: 12.5px; }
+  .n-fuell[data-r2="1"] { display: block; }
+  .n-fuell[data-r2="1"] .nf-t { padding: 14px; }
+  .n-fuell[data-r2="1"] .nf-t b { font-size: 44px; }
+  .n-fuell[data-r2="1"] .nf-t span { display: none; }
+  .n-fuell[data-r2="1"] .nf-t em { font-size: 14px; }
+  .n-meister-reihe { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .n-koch { grid-template-columns: 1fr; padding: 10px 12px; }
+  .n-meister .n-muetze { display: none; }
+  .n-koch b { font-size: 15.5px; }
+}
+@media print { .n-reise, .n-fuell { display: none !important; } }
+/* Kopfleiste am Tablet (781–1180 px): Die Versionsnummer muss sichtbar bleiben – Menü ohne Zeichen, alles etwas enger */
+@media (min-width: 781px) and (max-width: 1180px) {
+  .kopf-innen { gap: 10px; }
+  .wm { font-size: 22px; }
+  .nav a { margin: 0 5px; }
+  .nav a svg { display: none; }
+  .kopf .suche-feld { flex: 1 1 110px; min-width: 96px; }
+}
+@media (min-width: 781px) and (max-width: 899px) {
+  .kopf-innen { flex-wrap: wrap; row-gap: 6px; }
+  .kopf .suche-feld { order: 9; flex: 1 1 100%; max-width: none; }
+}
+.n-buehne > * { min-width: 0; }
+/* Private Ansicht hat sechs Menüpunkte: Kopfleiste enger, damit die Versionsnummer sichtbar bleibt */
+@media (min-width: 1181px) and (max-width: 1560px) {
+  html:not(.oeffentlich) .kopf-innen { gap: 14px; padding-left: 28px; padding-right: 28px; }
+  html:not(.oeffentlich) .nav a { margin: 0 4px; }
+  html:not(.oeffentlich) .kopf .suche-feld { flex: 1 1 140px; min-width: 120px; }
+}
+@media (min-width: 781px) and (max-width: 1180px) {
+  html:not(.oeffentlich) .kopf-innen { flex-wrap: wrap; row-gap: 6px; }
+  html:not(.oeffentlich) .kopf .suche-feld { order: 9; flex: 1 1 100%; max-width: none; }
+  html:not(.oeffentlich) .nav { margin-left: auto; }
+}
+/* Menü am Tablet: Wörter statt Zeichen (klarer); nur die private Ansicht mit sechs Punkten zeigt unter 1000 px die Zeichen */
+@media (min-width: 781px) and (max-width: 1180px) {
+  .nav a .txt, html:not(.oeffentlich) .nav .txt { display: inline !important; }
+}
+@media (min-width: 781px) and (max-width: 999px) {
+  html:not(.oeffentlich) .nav a svg { display: block; }
+  html:not(.oeffentlich) .nav a .txt, html:not(.oeffentlich) .nav .txt { display: none !important; }
+  html:not(.oeffentlich) .nav a { min-width: 44px; min-height: 44px; justify-content: center; margin: 0 1px; }
+}

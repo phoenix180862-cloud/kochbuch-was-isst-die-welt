@@ -15,6 +15,11 @@
   /* ohne Versionsstempel: der Offline-Speicher hält Fotos über Updates hinweg (sw.js, Speicher FOTOS) */
   /* klein = true: kleines Titelbild (k.webp, 640 px) für Karten und Einbände, wenn es eines gibt */
   KB.fotoUrl = (id, schritt, klein) => 'bilder/foto/' + id + '/' + (schritt ? 's' + schritt : (klein && (KB.FOTOS[id] || {}).k ? 'k' : 't')) + '.webp';
+  /* Einband-Fotos der Bücher (daten/einband.js, erzeugt von werkstatt/werkzeug/einband_bauen.py): { "<buch-id>": 1 }
+     groß für den Buch-Aufschlag, klein („-k“) für die Bücher auf der Startseite */
+  KB.EINBAND = KB.EINBAND || {};
+  KB.hatEinband = id => !!KB.EINBAND[id];
+  KB.einbandUrl = (id, klein) => 'bilder/einband/' + id + (klein ? '-k' : '') + '.webp';
   KB.fotoAnzahl = () => Object.keys(KB.FOTOS).filter(id => KB.FOTOS[id].t).length;
   const MUSTER_ERSATZ = ['raute', 'majolika', 'zellige', 'gitter', 'azulejo', 'sevilla'];
   let lfd = 0;

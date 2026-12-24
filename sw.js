@@ -1,7 +1,7 @@
 /* „Was isst die Welt?“ – Offline-Speicher: einmal geöffnete Seiten und Küchen funktionieren auch ohne Netz */
-const STAND = 'weltkochbuch-20261223-1100';
-const KERN = ['./', 'index.html', 'frei-config.js?v=20261223-1100', 'css/app.css?v=20261223-1100', 'css/optik2.css?v=20261223-1100', 'js/kuechen.js?v=20261223-1100', 'js/muster.js?v=20261223-1100',
-  'js/bilder.js?v=20261223-1100', 'js/zeichnungen.js?v=20261223-1100', 'js/fotos.js?v=20261223-1100', 'js/ki.js?v=20261223-1100', 'js/einkauf-app.js?v=20261223-1100', 'js/sprache.js?v=20261223-1100', 'js/alkoholfrei.js?v=20261223-1100', 'js/app.js?v=20261223-1100', 'daten/index.js?v=20261223-1100', 'lib/tw-version.js?v=20261223-1100', 'manifest.json', 'icon-192.png', 'bilder/loeffel.svg', 'bilder/tw-logo-original.png', 'bilder/tw-logo-original-dunkel.png'];
+const STAND = 'weltkochbuch-20261224-1200';
+const KERN = ['./', 'index.html', 'frei-config.js?v=20261224-1200', 'css/app.css?v=20261224-1200', 'css/optik2.css?v=20261224-1200', 'js/kuechen.js?v=20261224-1200', 'js/muster.js?v=20261224-1200',
+  'js/bilder.js?v=20261224-1200', 'js/zeichnungen.js?v=20261224-1200', 'js/fotos.js?v=20261224-1200', 'js/ki.js?v=20261224-1200', 'js/einkauf-app.js?v=20261224-1200', 'js/sprache.js?v=20261224-1200', 'js/alkoholfrei.js?v=20261224-1200', 'js/app.js?v=20261224-1200', 'daten/index.js?v=20261224-1200', 'lib/tw-version.js?v=20261224-1200', 'manifest.json', 'icon-192.png', 'bilder/loeffel.svg', 'bilder/tw-logo-original.png', 'bilder/tw-logo-original-dunkel.png'];
 /* Fotos liegen in einem eigenen Speicher, der eine neue Version übersteht (sonst lüde jedes Update alle Bilder neu).
    Ein Foto kommt sofort aus dem Gerät; im Hintergrund fragt die App einmal beim Server nach, ob es ersetzt wurde
    (kostet fast nichts, wenn es gleich geblieben ist) – ein getauschtes Bild steht so beim nächsten Ansehen da. */
@@ -15,7 +15,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.hostname === 'generativelanguage.googleapis.com') return;
   if (url.searchParams.has('twv')) return; // Versionsprüfung (lib/tw-version.js) immer direkt vom Server, nie speichern
-  if (url.origin === location.origin && url.pathname.includes('/bilder/foto/')) {
+  const istFoto = /\/bilder\/(foto|einband)\//.test(url.pathname); // Rezeptfotos und Einband-Fotos der Bücher
+  if (url.origin === location.origin && istFoto) {
     e.respondWith(caches.open(FOTOS).then(c => c.match(e.request).then(treffer => {
       const holen = () => fetch(e.request, { cache: 'no-cache' }).then(a => { if (a.ok) c.put(e.request, a.clone()); return a; });
       if (!treffer) return holen();
@@ -26,7 +27,7 @@ self.addEventListener('fetch', e => {
   }
   e.respondWith(caches.match(e.request).then(treffer => treffer || fetch(e.request).then(antwort => {
     if (antwort.ok && (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com'))) {
-      const kopie = antwort.clone(); caches.open(url.pathname.includes('/bilder/foto/') ? FOTOS : STAND).then(c => c.put(e.request, kopie));
+      const kopie = antwort.clone(); caches.open(istFoto ? FOTOS : STAND).then(c => c.put(e.request, kopie));
     }
     return antwort;
   }).catch(() => caches.match('index.html'))));
