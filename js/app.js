@@ -393,7 +393,7 @@
     return f ? `<span class="n-portrait foto${klasse ? ' ' + klasse : ''}"><img src="bilder/koch-foto/${id}.webp" alt="${esc(st.alt)}" title="Foto: ${esc(f.urheber)} · ${esc(f.lizenz)}" loading="lazy" decoding="async"></span>`
       : `<span class="n-portrait figur${klasse ? ' ' + klasse : ''}"><img src="bilder/${st.bild}.svg" alt="${esc(st.alt)}" loading="lazy" decoding="async"></span>`;
   }
-  const fotoNachweis = (id, f) => `Foto: ${esc(f.urheber)}, <a href="${esc(f.lizenzUrl)}" target="_blank" rel="noopener">${esc(f.lizenz)}</a>, über <a href="${esc(f.quelle)}" target="_blank" rel="noopener">Wikimedia Commons</a>${f.hinweis ? ' (' + esc(f.hinweis) + ')' : ''}`;
+  const fotoNachweis = (id, f) => `Foto: ${f.titel ? '„' + esc(f.titel) + '“ von ' : ''}${esc(f.urheber)}, <a href="${esc(f.lizenzUrl)}" target="_blank" rel="noopener">${esc(f.lizenz)}</a>, über <a href="${esc(f.quelle)}" target="_blank" rel="noopener">Wikimedia Commons</a>${f.hinweis ? ' (' + esc(f.hinweis) + ')' : ''}`;
   function nachweisbox() {
     const d = document.createElement('dialog');
     d.className = 'infobox';
