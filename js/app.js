@@ -1256,7 +1256,7 @@
             ${(r.quellen || []).length ? `<section class="n-quellen"><h2>Recherche-Quellen</h2>
               <ul class="aufzaehlung">${r.quellen.map(q => `<li><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.titel || q.url)}</a></li>`).join('')}</ul>
               <p class="quellen-hinweis">Die Anleitung ist eigenständig für dieses Kochbuch geschrieben; die Quellen zeigen, wo die Hintergründe und Techniken recherchiert wurden.</p></section>` : ''}
-            ${KB.hatFoto(id) ? `<p class="n-ki-hinweis">Die Fotos zu diesem Rezept sind mit KI erzeugt (Google Gemini) und zeigen, wie es aussehen soll.</p>` : ''}
+            ${KB.hatFoto(id) ? `<p class="n-ki-hinweis">${nFotos ? 'Die Fotos zu diesem Rezept sind' : 'Das Foto zu diesem Rezept ist'} mit KI erzeugt (Google Gemini) und ${nFotos ? 'zeigen' : 'zeigt'}, wie es aussehen soll.</p>` : ''}
           </div>
         </div>
       </article>`;
