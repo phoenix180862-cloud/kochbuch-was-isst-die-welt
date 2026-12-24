@@ -383,13 +383,37 @@
   };
   const anzahlRez = id => (KB.KOCH[id] && KB.KOCH[id]._rez.length) || 0;
   /* Meisterköche: Medaillon mit Kochmütze statt der früheren Figuren (Optik 2.0) – jeder ist ein Knopf zu seinen Spezialrezepten */
+  /* Bild eines Meisterkochs (Thomas 24.12.2026: „auch ein Bild dazu … ein Originalbild …, ansonsten eine Karikatur“).
+     Private Ansicht: frei lizenziertes Foto mit Nachweis (KB.KOCHFOTO aus daten/koch-fotos.js), sonst die Karikatur bilder/koch-<name>.svg.
+     Öffentliche Ansicht: die frei erfundene Figur bilder/meister-<land>.svg – dort nie ein Foto und nie ein Name. */
+  const kochFoto = id => (PRIVAT && KB.KOCHFOTO && KB.KOCHFOTO[id]) || null;
+  function kochBild(id, klasse) {
+    const st = stern2(id); if (!st) return '';
+    const f = kochFoto(id);
+    return f ? `<span class="n-portrait foto${klasse ? ' ' + klasse : ''}"><img src="bilder/koch-foto/${id}.webp" alt="${esc(st.alt)}" title="Foto: ${esc(f.urheber)} · ${esc(f.lizenz)}" loading="lazy" decoding="async"></span>`
+      : `<span class="n-portrait figur${klasse ? ' ' + klasse : ''}"><img src="bilder/${st.bild}.svg" alt="${esc(st.alt)}" loading="lazy" decoding="async"></span>`;
+  }
+  const fotoNachweis = (id, f) => `Foto: ${esc(f.urheber)}, <a href="${esc(f.lizenzUrl)}" target="_blank" rel="noopener">${esc(f.lizenz)}</a>, über <a href="${esc(f.quelle)}" target="_blank" rel="noopener">Wikimedia Commons</a>${f.hinweis ? ' (' + esc(f.hinweis) + ')' : ''}`;
+  function nachweisbox() {
+    const d = document.createElement('dialog');
+    d.className = 'infobox';
+    d.innerHTML = `<div class="ib-kopf"><h2>Bildnachweise</h2><button class="zu-rot" aria-label="Schließen">${I.zu}</button></div>
+      <p>Die Fotos der Köche stammen von Wikimedia Commons und stehen unter freien Lizenzen. Sie sind hier als Ausschnitt gezeigt. Wo es kein freies Foto gibt, steht eine gezeichnete Figur.</p>
+      ${Object.keys(KB.KOCHFOTO || {}).filter(id => KB.KOCH[id]).map(id => `<div class="ib-nachweis"><b>${esc(KB.KOCH[id].name)}</b><span>${fotoNachweis(id, KB.KOCHFOTO[id])}</span></div>`).join('')}`;
+    document.body.appendChild(d);
+    const zu = () => { d.close(); d.remove(); };
+    d.querySelector('.zu-rot').onclick = zu;
+    d.addEventListener('click', e => { if (e.target === d) zu(); });
+    d.addEventListener('cancel', e => { e.preventDefault(); zu(); });
+    d.showModal();
+  }
   function sternKoch(id) {
     const st = stern2(id), n = anzahlRez(id), k = KB.KOCH[id];
     if (!st) return '';
     const name = PRIVAT ? (k ? k.name : '') : st.titel.replace(/^Der /, '');
     const unter = PRIVAT ? String(st.alt || '').split(', ').slice(1).join(', ') : 'Sterneküche für zu Hause';
     return `<a class="n-koch" href="#/koch/${id}" aria-label="${esc(name)} – ${n ? n + ' Spezialrezepte öffnen' : 'Rezepte folgen'}">
-      <span class="n-muetze" aria-hidden="true">${I.muetze}</span><b>${esc(name)}</b><span class="n-koch-unter">${esc(unter)}</span>
+      ${kochBild(id)}<b>${esc(name)}</b><span class="n-koch-unter">${esc(unter)}</span>
       <span class="n-koch-zahl">${n ? `${n} ${n === 1 ? 'Rezept' : 'Rezepte'}` : 'Rezepte folgen'} ›</span></a>`;
   }
   function legendenHTML() {
@@ -397,7 +421,8 @@
     Object.keys(BUEHNEN).forEach(g => Object.keys(BUEHNEN[g]).forEach(i => BUEHNEN[g][i].koeche.forEach(id => { if (!ids.includes(id)) ids.push(id); })));
     return `<section class="n-meister" id="s-meister" aria-labelledby="h-meister">
       <div class="n-kont-kopf"><h2 id="h-meister">${PRIVAT ? 'Die Meisterköche' : 'Sterneküche für zu Hause'}</h2><p>${PRIVAT ? 'Antippen – ihre Spezialrezepte öffnen sich, für die Heimküche erklärt' : 'Spezialrezepte aus der Sterneküche jedes Kontinents – antippen und nachkochen'}</p></div>
-      <div class="n-meister-reihe">${ids.map(sternKoch).join('')}</div></section>`;
+      <div class="n-meister-reihe">${ids.map(sternKoch).join('')}</div>
+      ${ids.some(kochFoto) ? `<p class="n-nachweis"><button type="button" id="foto-nachweis">Fotos der Köche: Wikimedia Commons – Bildnachweise</button></p>` : ''}</section>`;
   }
   function fussHTML() {
     const l = [RECHTLICHES.impressum && `<a href="${RECHTLICHES.impressum}" target="_blank" rel="noopener">Impressum</a>`, RECHTLICHES.datenschutz && `<a href="${RECHTLICHES.datenschutz}" target="_blank" rel="noopener">Datenschutz</a>`].filter(Boolean);
@@ -482,6 +507,7 @@
     if ($('#app-installieren')) $('#app-installieren').onclick = installieren;
     $('#startsuche').onsubmit = e => { e.preventDefault(); const q = $('#start-q').value.trim(); location.hash = q ? '#/suche/' + encodeURIComponent(q) : '#/suche/'; };
     $('#info-auf').onclick = infobox;
+    if ($('#foto-nachweis')) $('#foto-nachweis').onclick = nachweisbox;
     farbe.setze();
     kopfZahlen();
   }
@@ -1525,11 +1551,11 @@
     const rez = k._rez.slice().sort((a, b) => b.b - a.b);
     main.innerHTML = `<a class="zurueck" href="${leg ? '#/' : '#/koeche'}">${I.pfeilL} ${leg ? 'Startseite' : 'Alle Köche'}</a>
       <div class="kachel abschnitt koch-kopf">
-        ${leg ? `<span class="n-muetze gross" aria-hidden="true">${I.muetze}</span>` : `<span class="monogramm" style="width:96px;height:96px;font-size:34px" aria-hidden="true">${monogramm(k.name)}</span>`}
+        ${leg ? kochBild(id, 'gross') : `<span class="monogramm" style="width:96px;height:96px;font-size:34px" aria-hidden="true">${monogramm(k.name)}</span>`}
         <div><h1 style="font-family:var(--lese);font-size:34px;margin:0;line-height:1.15">${esc(oeff ? st.titel : k.name)}</h1>
           ${oeff ? `<p>Spezialrezepte aus der Sterneküche – als Heimküchen-Fassungen Schritt für Schritt erklärt.</p>`
           : `<div style="color:var(--tinte-3)">${esc(k.land || '')}${k.stil ? ' · ' + esc(k.stil) : ''}</div>
-          <p>${esc(k.kurzbio)}</p>`}
+          <p>${esc(k.kurzbio)}</p>${kochFoto(id) ? `<p class="n-nachweis">${fotoNachweis(id, kochFoto(id))}</p>` : ''}`}
           ${rez.length ? `<a class="knopf-spezial" href="#koch-rezepte">${I.buch} ${rez.length} ${rez.length === 1 ? 'Spezialrezept' : 'Spezialrezepte'} ansehen</a>` : ''}
           ${!oeff && (bekannt.length || buecher.length || k.web) ? `<details class="koch-mehr"><summary>Mehr über ${esc(k.name)}</summary>
             ${bekannt.length ? `<p><b>Bekannt für:</b> ${bekannt.map(esc).join(', ')}</p>` : ''}
@@ -1771,7 +1797,7 @@
     vorbereiten();
     wiederherstellen();
     window.addEventListener('hashchange', route);
-    Promise.all([skript('daten/fotos.js').catch(() => {}), skript('daten/einband.js').catch(() => {})]).then(route);
+    Promise.all([skript('daten/fotos.js').catch(() => {}), skript('daten/einband.js').catch(() => {}), PRIVAT ? skript('daten/koch-fotos.js').catch(() => {}) : null]).then(route);
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     /* „Neue Version – jetzt aktualisieren“ (lib/tw-version.js): vorher den neuen Offline-Speicher fertig laden lassen,
        sonst zeigt der Neustart noch einmal die alte Startdatei aus dem Zwischenspeicher. Favoriten/Einkauf liegen schon sicher im Gerät. */
